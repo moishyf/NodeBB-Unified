@@ -20094,7 +20094,7 @@
         id: "topic-search",
         name: "מתמחים טופ - חיפוש מושלם בתוך נושא",
         title: "חיפוש בתוך נושא",
-        description: "פותח חיפוש שמוגבל לדיון הנוכחי. אפשר לעבור בין התוצאות ולראות את המילים שחיפשת מודגשות בתוך הפוסטים.",
+        description: "הקלידו או הדביקו מילים כדי להדגיש אותן בדיון. Enter עובר לתוצאה הבאה ו־Escape מנקה את החיפוש. מעבר לעמוד או לנושא אחר מאפס אותו.",
         category: "ניווט וחיפוש",
         originalFile: "חיפוש מושלם בתוך נושא.txt",
         version: "5.0.0",
@@ -20107,8 +20107,8 @@
         storageKeys: [],
         sourceSha256: "09c84f8f08139f1d529c8c2c60a070fffb27abbbea2ecf13ea182ea92ed6cd43",
         originalBodySha256: "120a4972afd6c9f65204d61bcea9c717edd3cfe4a1d59c6e8a74248017c7b40d",
-        embeddedBodySha256: "120a4972afd6c9f65204d61bcea9c717edd3cfe4a1d59c6e8a74248017c7b40d",
-        mergeChanges: [],
+        embeddedBodySha256: "ba2351dd156fdada63f5d21c87f73043407c228c806870eac2d4025edf265061",
+        mergeChanges: ["סינון מילוי אוטומטי ואיפוס החיפוש במעבר עמוד"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -20230,7 +20230,7 @@
        לכן החלפת הסרגל על ידי NodeBB אינה מאפסת אותו.
     ========================================================= */
 
-    let currentTopicId = getTopicId();
+    let currentSearchPage = getSearchPage();
 
     let currentQuery = '';
     let currentResultIndex = -1;
@@ -20494,6 +20494,13 @@
         return Boolean(getTopicId());
     }
 
+    function getSearchPage() {
+        const topic = getTopicId();
+        const page = new URLSearchParams(location.search).get('page') || '1';
+        // NodeBB also changes the post index in the URL while scrolling.
+        return topic ? `${topic}:${page}` : '';
+    }
+
     function normalizeText(value) {
         return String(value || '')
             .replace(/\u00a0/g, ' ')
@@ -20706,6 +20713,9 @@
                     id="${CONFIG.inputId}"
                     type="search"
                     autocomplete="off"
+                    data-1p-ignore
+                    data-lpignore="true"
+                    data-bwignore
                     spellcheck="false"
                     placeholder="חיפוש בתוך הנושא..."
                     aria-label="חיפוש בתוך הנושא"
@@ -20759,7 +20769,31 @@
     function bindSearchEvents(root) {
         const input = root.querySelector(`#${CONFIG.inputId}`);
 
-        input.addEventListener('input', () => {
+        // Autofill can dispatch input without a corresponding edit in the field.
+        let editing = false;
+        input.addEventListener('focus', restoreLiveInput);
+        input.addEventListener('change', restoreLiveInput);
+        input.addEventListener('beforeinput', event => {
+            editing = event.isTrusted && document.activeElement === input;
+            if (editing && !event.isComposing) restoreLiveInput();
+        });
+        input.addEventListener('blur', () => {
+            editing = false;
+            restoreLiveInput();
+        });
+        input.addEventListener('input', event => {
+            const userEdit = editing && event.isTrusted && document.activeElement === input;
+            editing = false;
+            if (!input.isConnected || getSearchPage() !== currentSearchPage) {
+                checkForTopicChange();
+                return;
+            }
+            // The search field's built-in clear button can skip beforeinput.
+            const cleared = event.isTrusted && input.value === '';
+            if (!cleared && (!userEdit || input.matches(':autofill'))) {
+                restoreLiveInput();
+                return;
+            }
             currentQuery = input.value;
 
             clearTimeout(searchTimer);
@@ -20805,13 +20839,6 @@
                 event.preventDefault();
                 event.stopPropagation();
                 event.stopImmediatePropagation();
-
-                const liveInput =
-                    document.getElementById(CONFIG.inputId);
-
-                if (liveInput) {
-                    currentQuery = liveInput.value;
-                }
 
                 clearTimeout(searchTimer);
 
@@ -21197,12 +21224,7 @@
     }
 
     function prepareResults() {
-        const input =
-            document.getElementById(CONFIG.inputId);
-
-        if (input) {
-            currentQuery = input.value;
-        }
+        restoreLiveInput();
 
         if (!normalizeText(currentQuery)) {
             results = [];
@@ -21482,15 +21504,15 @@
     ========================================================= */
 
     function checkForTopicChange() {
-        const newTopicId = getTopicId();
+        const newPage = getSearchPage();
 
-        if (newTopicId === currentTopicId) {
+        if (newPage === currentSearchPage) {
             scheduleInjection(30);
             scheduleResultsRefresh();
             return;
         }
 
-        currentTopicId = newTopicId;
+        currentSearchPage = newPage;
 
         clearSearch(false);
 
@@ -21500,7 +21522,7 @@
             .getElementById(CONFIG.rootId)
             ?.remove();
 
-        if (newTopicId) {
+        if (newPage) {
             setTimeout(
                 () => injectSearchBar(),
                 100
@@ -21660,6 +21682,11 @@
 
         patchHistoryMethod('pushState');
         patchHistoryMethod('replaceState');
+
+        window.addEventListener('pageshow', event => {
+            if (event.persisted) clearSearch();
+            checkForTopicChange();
+        });
 
         window.addEventListener(
             'popstate',
