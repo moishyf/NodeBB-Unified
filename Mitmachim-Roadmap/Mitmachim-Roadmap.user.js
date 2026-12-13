@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         מתמחים טופ | מעקב פיתוח
 // @namespace    prozi.mitmachim.roadmap
-// @version      1.1.0
+// @version      1.1.1
 // @homepageURL  https://github.com/moishyf/NodeBB-Unified/tree/main/Mitmachim-Roadmap
 // @downloadURL  https://raw.githubusercontent.com/moishyf/NodeBB-Unified/main/Mitmachim-Roadmap/Mitmachim-Roadmap.user.js
 // @updateURL    https://raw.githubusercontent.com/moishyf/NodeBB-Unified/main/Mitmachim-Roadmap/Mitmachim-Roadmap.user.js
@@ -98,6 +98,13 @@ const css=`
 .mtr-table td:nth-child(2){white-space:nowrap;color:var(--tone);font-weight:600;background:color-mix(in srgb,var(--tone) 9%,transparent)}
 @media(prefers-color-scheme:dark){.mtr-table td:nth-child(2){color:color-mix(in srgb,var(--tone) 50%,white)}}
 `;
+// Both installations share the DOM even in separate userscript sandboxes.
+// Standalone 1.1.0 has no marker but installs its stylesheet before scanning.
+const page = document.documentElement;
+if (page.hasAttribute('data-mtr-active') || Array.from(document.head.querySelectorAll('style')).some(
+  style => style.textContent.includes('.mtr-launch') && style.textContent.includes('.mtr-read')
+)) return;
+page.setAttribute('data-mtr-active', '1');
 document.head.append(node('style',css));
 const editorCSS=`
 *{box-sizing:border-box}
@@ -331,7 +338,10 @@ document.addEventListener('keydown',e=>{
   if(e.code!=='KeyM'||!e.altKey||!e.shiftKey||e.ctrlKey||e.metaKey||e.repeat||
      !(area instanceof HTMLTextAreaElement)||area.readOnly||area.disabled||
      !area.matches('textarea.write,textarea[component="composer/input"],.composer textarea,[component="composer"] textarea')) return;
+  if(e.defaultPrevented) return;
   e.preventDefault();
+  // A later standalone 1.1.0 listener ignores defaultPrevented.
+  e.stopImmediatePropagation();
   openEditor(area);
 },true);
 let scheduled=false;
