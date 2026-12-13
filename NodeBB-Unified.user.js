@@ -45,7 +45,8 @@
     {
         id: "hebrew-translations",
         name: "תרגום לעברית – אימוג'ים, התראות וסקרים | מתמחים טופ",
-        description: "מתרגם טקסטים ותיאורים לעברית בלי לשנות מזהים פנימיים של האתר",
+        title: "תרגום לעברית",
+        description: "מציג שמות של אימוג׳ים, אפשרויות בסקרים והודעות מערכת נפוצות בעברית. התרגום מופיע אצלך בדפדפן והתוכן שכתבו חברי הפורום נשאר בשפת המקור.",
         category: "ממשק ותצוגה",
         originalFile: "תרגום לעברית – אימוג'ים, התראות וסקרים.txt",
         version: "2.1.0",
@@ -795,7 +796,8 @@
     {
         id: "smart-shortcuts-random-topic",
         name: "קיצורי דרך ונושא אקראי חכם – מתמחים טופ",
-        description: "קיצורים בסרגל הצד ונושא אקראי אמיתי מכל הזמנים, לפי קטגוריות וסוג נושא",
+        title: "קיצורי דרך ונושא אקראי",
+        description: "מוסיף קיצורים לסרגל הצד. ב״נושא אקראי״ אפשר לבחור קטגוריות וסוג נושא ולהגריל גם דיונים ישנים. בניית רשימת הנושאים הראשונית עשויה לקחת זמן.",
         category: "ניווט וחיפוש",
         originalFile: "קיצורי דרך ונושא אקראי חכם.txt",
         version: "4.1.0",
@@ -4201,7 +4203,8 @@
     {
         id: "ellipsis-font-fix",
         name: "NodeBB Cards - Fix Ellipsis",
-        description: "",
+        title: "תיקון סמל שלוש הנקודות",
+        description: "מתקן את הגופן של סמל התפריט ⋮ בכרטיסים ובחלונות קופצים. כדאי להפעיל אם במקום שלוש הנקודות מופיע ריבוע או סמל חסר.",
         category: "ממשק ותצוגה",
         originalFile: "מראה שלוש נקודות.txt",
         version: "1.1",
@@ -4260,7 +4263,8 @@
     {
         id: "marked-users-display-fixes",
         name: "תיקוני תצוגה למשתמשים מסומנים | מתמחים טופ",
-        description: "בועת הערה קומפקטית ואייקון מרכז ניהול בסרגל השמאלי",
+        title: "תצוגת משתמשים מסומנים",
+        description: "מצמצם את בועת ההערה ומסדר את סמל מרכז הניהול בסרגל השמאלי. ליצירת הערות ותגיות יש להפעיל גם את ״סימון משתמשים והערות פרטיות״.",
         category: "משתמשים ופרופיל",
         originalFile: "תיקוני תצוגה למשתמשים מסומנים.txt",
         version: "1.3.0",
@@ -4867,7 +4871,8 @@
     {
         id: "whatsapp-chat-style",
         name: "עיצוב צאט מתמחים.טופ",
-        description: "עיצוב משופר לצ'אט במתמחים טופ, כולל תמיכה בהודעות קוליות",
+        title: "עיצוב בועות בצ׳אט",
+        description: "מציג את השיחה בבועות בסגנון WhatsApp ומסדר את תצוגת ההודעות הקוליות. להקלטה יש להפעיל גם את ״הודעות קוליות בצ׳אט״.",
         category: "צ'אט",
         originalFile: "עיצוב צאט מתמחים.טופ.txt",
         version: "1.3",
@@ -5118,7 +5123,8 @@
     {
         id: "thousand-posts-text-fix",
         name: "תיקון הודעת 1000 פוסטים – מתמחים טופ",
-        description: "מחליף בהודעה הקופצת את הכיתוב 1000 תודות בכיתוב 1000 פוסטים",
+        title: "תיקון הודעת אלף פוסטים",
+        description: "מתקן את הנוסח בחלון הקופץ מ״אלף תודות״ ל״אלף פוסטים״. השינוי מקומי ושומר על מספר הפוסטים והמוניטין שלך.",
         category: "ממשק ותצוגה",
         originalFile: "תיקון הודעת 1000 פוסטים.txt",
         version: "1.0.0",
@@ -5327,7 +5333,8 @@
     {
         id: "nodebb-dashboard",
         name: "NodeBB Dashboard Integrated - FULL & SECURED",
-        description: "מערכת ניהול פורומים: הזרקה לתפריט, דשבורד מרכז (תיקון Bootstrap + הגנת XSS מלאה)",
+        title: "לוח נושאים מכמה פורומים",
+        description: "פותח מהתפריט לוח שמרכז נושאים שטרם קראת בפורומים שהוספת. אפשר לפתוח נושא באתר המקורי או לסמן נושאים נבחרים כנקראו באותם פורומים.",
         category: "מעקב וניהול",
         originalFile: "מערכת ניהול פורומים.txt",
         version: "0.3.4",
@@ -5823,7 +5830,8 @@
     {
         id: "chat-formatting-window",
         name: "NodeBB Chat Formatter - Pro (V2.4 - Multi Site)",
-        description: "הוספת סרגל כפתורי עיצוב לחלון הצ'אט בפורומי NodeBB -  עובד בכמה אתרים",
+        title: "סרגל עיצוב בצ׳אט",
+        description: "מוסיף מעל תיבת ההודעה כלים להדגשה, לקישורים, לקוד ולציטוט. אפשר גם לסמן טקסט בשיחה ולצטט אותו בתשובה.",
         category: "צ'אט",
         originalFile: "עיצוב לחלון הצ'אט.txt",
         version: "2.4",
@@ -6079,7 +6087,8 @@
     {
         id: "hebrew-date",
         name: "תאריך עברי לצד תאריך לועזי | מתמחים טופ",
-        description: "מוסיף תאריך עברי לתאריכים מלאים ולבועות הריחוף, בלי להוסיף בכותרות שבין פוסטים",
+        title: "תאריך עברי",
+        description: "מוסיף את התאריך העברי לצד תאריך מלא ובחלונית שמופיעה כשמצביעים על זמן הפרסום. כותרות התאריך בין הפוסטים נשארות כפי שהן.",
         category: "ממשק ותצוגה",
         originalFile: "תאריך עברי לצד תאריך לועזי.txt",
         version: "1.1.0",
@@ -7492,7 +7501,8 @@
     {
         id: "topic-tag-filter",
         name: "מתמחים טופ - סינון נושאים לפי תגיות (ריבוי תגיות + טעינה דינמית)",
-        description: "סינון <li class=\"category-item\"> בדף user/*/topics לפי תגיות span (המלצה, בקשה וכו'), כולל נושאים שנוספים בגלילה/דפדוף.‏",
+        title: "סינון נושאים לפי תגיות",
+        description: "בלשונית הנושאים בפרופיל אפשר לבחור כמה תגיות, למשל ״בקשה״ ו״המלצה״. הסינון חל גם על נושאים שנטענים בהמשך הגלילה.",
         category: "ניווט וחיפוש",
         originalFile: "סינון נושאים לפי תגיות.txt",
         version: "3.0",
@@ -7772,7 +7782,8 @@
     {
         id: "keyword-alerts",
         name: "מתמחים טופ - מעקב חכם לפי מילות מפתח",
-        description: "התראות חכמות על נושאים ופוסטים חדשים לפי מילות מפתח",
+        title: "מעקב לפי מילות מפתח",
+        description: "מגדירים מילים או ביטויים למעקב. בזמן שהפורום פתוח הכלי בודק מדי פעם אם נוספו נושאים או תגובות מתאימים ומתריע על התאמות.",
         category: "מעקב וניהול",
         originalFile: "מעקב חכם לפי מילות מפתח.txt",
         version: "2.0.0",
@@ -11451,7 +11462,8 @@
     {
         id: "chat-edit-enter",
         name: "שליחת עריכת הודעה בצ׳אט באמצעות Enter – מתמחים טופ",
-        description: "Enter שומר עריכת הודעה קיימת בצ׳אט, ו-Shift+Enter יורד שורה. לא משנה שום שדה אחר.",
+        title: "שמירת עריכה בצ׳אט עם Enter",
+        description: "בעת עריכת הודעה שכבר נשלחה, Enter שומר את השינוי ו־Shift+Enter מוסיף שורה. ההגדרה חלה רק על עריכת הודעה קיימת.",
         category: "צ'אט",
         originalFile: "שליחת עריכת הודעה בצ׳אט באמצעות Enter.txt",
         version: "1.1.0",
@@ -11930,7 +11942,8 @@
     {
         id: "online-user-status",
         name: "סטטוס משתמשים מחוברים – מתמחים טופ",
-        description: "מציג נקודה ירוקה ליד משתמשים מחוברים בפרופילים, בצ׳אטים, בהתראות וברשימת המשתמשים",
+        title: "סימון משתמשים מחוברים",
+        description: "נקודה ירוקה מציינת מי מחובר כעת לפי נתוני הפורום. היא מופיעה בין היתר בפרופילים, בצ׳אט, בהתראות וברשימת המשתמשים.",
         category: "משתמשים ופרופיל",
         originalFile: "סטטוס משתמשים מחוברים.txt",
         version: "5.0.0",
@@ -13471,7 +13484,8 @@
     {
         id: "reading-list",
         name: "מתמחים טופ - רשימת קריאה ושמור לאחר כך",
-        description: "שמירת פוסטים לרשימת קריאה אישית, חיפוש, הערות, ייצוא וייבוא - ללא API",
+        title: "רשימת קריאה",
+        description: "שומרים פוסט לקריאה מאוחרת דרך הכפתור שלצדו. ברשימה האישית אפשר לחפש, להוסיף הערה ולייצא או לייבא את הרשימה.",
         category: "תוכן ופוסטים",
         originalFile: "רשימת קריאה ושמור לאחר כך.txt",
         version: "1.1.0",
@@ -15837,7 +15851,8 @@
     {
         id: "quick-chat-post-link",
         name: "כפתור צאט מתמחים.טופ",
-        description: "הזרקת לחצן צ'אט מהיר ליד כל פוסט בפורום מתמחים.טופ והדבקת קישור הפוסט אוטומטית",
+        title: "צ׳אט עם כותב הפוסט",
+        description: "לחיצה על ״צ׳אט״ ליד פוסט של משתמש אחר פותחת שיחה איתו ומכניסה קישור לפוסט בתחילת הטיוטה. אפשר להוסיף הודעה ולשלוח כשרוצים.",
         category: "צ'אט",
         originalFile: "כפתור צאט מתמחים.טופ.txt",
         version: "1.1",
@@ -16010,7 +16025,8 @@
     {
         id: "empty-chat-cleanup",
         name: "ניקוי צ'אטים ריקים - מתמחים טופ",
-        description: "מסתיר אוטומטית שיחות צ'אט ריקות או שבורות ברשימת הצ'אטים במתמחים טופ",
+        title: "הסתרת שיחות ריקות",
+        description: "מסתיר מהרשימה שיחות שהתצוגה המקדימה שלהן ריקה או פגומה. גם שיחה עם מדיה בלבד עלולה להיעלם. כיבוי ורענון יחזירו אותה לרשימה.",
         category: "צ'אט",
         originalFile: "ניקוי צ'אטים ריקים.txt",
         version: "1.1.0",
@@ -16167,7 +16183,8 @@
     {
         id: "recent-topics-button",
         name: "כפתור \"נושאים אחרונים\" במתמחים טופ",
-        description: "מוסיף כפתור \"נושאים אחרונים\" לסינון נושאים לפי תאריך יצירה במתמחים טופ",
+        title: "נושאים אחרונים",
+        description: "מוסיף לסרגל הצד קישור לנושאים לפי מועד פתיחתם, מהחדש לישן. כך אפשר למצוא דיונים חדשים גם כשדיונים ישנים מקבלים תגובות.",
         category: "ניווט וחיפוש",
         originalFile: "כפתור נושאים אחרונים.txt",
         version: "24193.644",
@@ -16289,7 +16306,8 @@
     {
         id: "profile-linkifier",
         name: "מתמחים טופ - קישורים ומיילים לחיצים בפרופיל",
-        description: "הופך כתובות אתרים וכתובות מייל בפרופילי מתמחים טופ לקישורים לחיצים",
+        title: "קישורים לחיצים בפרופיל",
+        description: "הופך כתובות אתרים ודוא״ל שמופיעות כטקסט בפרופיל לקישורים שאפשר לפתוח בלחיצה.",
         category: "משתמשים ופרופיל",
         originalFile: "קישורים ומיילים לחיצים בפרופיל.txt",
         version: "1.7",
@@ -16453,7 +16471,8 @@
     {
         id: "private-user-notes",
         name: "משתמשים מסומנים והערות אישיות | מתמחים טופ",
-        description: "תגיות, הערות פרטיות, מועדפים, מרכז ניהול, ייבוא וייצוא למשתמשי מתמחים טופ",
+        title: "סימון משתמשים והערות פרטיות",
+        description: "מאפשר להוסיף למשתמש תגית צבעונית או הערה אישית ולסמן אותו כמועדף. המידע נשמר אצלך בדפדפן ואפשר לנהל ולייצא אותו ממרכז הניהול.",
         category: "משתמשים ופרופיל",
         originalFile: "משתמשים מסומנים והערות אישיות.txt",
         version: "2.0.0",
@@ -20074,7 +20093,8 @@
     {
         id: "topic-search",
         name: "מתמחים טופ - חיפוש מושלם בתוך נושא",
-        description: "חיפוש יציב בתוך נושא, משולב בסרגל, עם הדגשת מילים וניווט ללא איפוס",
+        title: "חיפוש בתוך נושא",
+        description: "פותח חיפוש שמוגבל לדיון הנוכחי. אפשר לעבור בין התוצאות ולראות את המילים שחיפשת מודגשות בתוך הפוסטים.",
         category: "ניווט וחיפוש",
         originalFile: "חיפוש מושלם בתוך נושא.txt",
         version: "5.0.0",
@@ -21727,7 +21747,8 @@
     {
         id: "search-sort-by-post-time",
         name: "מתמחים טופ - חיפוש לפי זמן הפוסט",
-        description: "משנה אוטומטית את ברירת המחדל בחיפוש לזמן הפוסט בסדר יורד",
+        title: "מיון חיפוש לפי זמן הפוסט",
+        description: "מגדיר את ברירת המחדל בחיפוש לפי מועד פרסום כל פוסט, מהחדש לישן. תגובה חדשה בדיון ישן יכולה להופיע בראש התוצאות.",
         category: "ניווט וחיפוש",
         originalFile: "חיפוש לפי זמן הפוסט.txt",
         version: "1.0.0",
@@ -21975,7 +21996,8 @@
     {
         id: "copy-post-link-content",
         name: "מתמחים טופ - העתקת קישור ותוכן הפוסט",
-        description: "מוסיף לכל פוסט אייקונים להעתקת קישור ישיר ולהעתקת תוכן הפוסט",
+        title: "העתקת קישור או תוכן של פוסט",
+        description: "מוסיף ליד כל פוסט שתי פעולות העתקה. אחת מעתיקה כתובת שמובילה ישירות לפוסט והשנייה מעתיקה את תוכנו ללוח.",
         category: "תוכן ופוסטים",
         originalFile: "העתקת קישור ותוכן הפוסט.txt",
         version: "1.2.1",
@@ -22799,7 +22821,8 @@
     {
         id: "last-read-sidebar-link",
         name: "מתמחים טופ - הודעות אחרונות שנקראו בצד שמאל",
-        description: "מוסיף כפתור להודעות האחרונות שנקראו בסרגל שנמצא פיזית בצד שמאל",
+        title: "הודעות אחרונות שנקראו",
+        description: "מוסיף לסרגל השמאלי קישור להיסטוריית הקריאה שלך בפורום. משם אפשר לחזור במהירות לדיונים שבהם ביקרת לאחרונה.",
         category: "ניווט וחיפוש",
         originalFile: "הודעות אחרונות שנקראו.txt",
         version: "2.1.0",
@@ -23357,7 +23380,8 @@
     {
         id: "voice-chat-messages",
         name: "מתמחים טופ - הודעות קוליות בצ'אט",
-        description: "הקלטה, עצירה, האזנה, המרה ל-WAV והעלאת הודעות קוליות בצ'אט של מתמחים טופ",
+        title: "הודעות קוליות בצ׳אט",
+        description: "מוסיף כפתור מיקרופון להקלטה ולהאזנה לפני השליחה. לאחר העלאת ההקלטה יש להמתין לקישור בתיבת הצ׳אט ולשלוח את ההודעה.",
         category: "צ'אט",
         originalFile: "הודעות קוליות בצ'אט.txt",
         version: "5.0.0",
@@ -25633,7 +25657,8 @@
     {
         id: "reputation-ranking",
         name: "מתמחים טופ – דירוג מוניטין בפוסטים ובפרופילים",
-        description: "מציג את מקום המשתמש בדירוג המוניטין מתחת לאווטאר בפוסטים ובכרטיס מעוצב בעמוד הפרופיל",
+        title: "דירוג מוניטין",
+        description: "מציג את מיקום המשתמש בדירוג מתחת לתמונה בפוסטים ובכרטיס בפרופיל. הדירוג המשוקלל מתחשב ביחס בין המוניטין למספר הפוסטים ובממוצע של הקבוצה.",
         category: "משתמשים ופרופיל",
         originalFile: "דירוג מוניטין בפוסטים ובפרופילים.txt",
         version: "3.2.0",
@@ -28965,7 +28990,8 @@
     {
         id: "hide-last-read-toast",
         name: "מתמחים טופ – ביטול התראת \"חזרה לפוסט האחרון\"",
-        description: "מסתיר את ההתראה הצפה \"לחצו כאן כדי לחזור לפוסט האחרון שקראתם בנושא זה\" ב-mitmachim.top. שאר ההתראות לא מושפעות.",
+        title: "הסתרת התראת חזרה לפוסט האחרון",
+        description: "מסתיר את ההודעה הצפה שמציעה לחזור לפוסט האחרון שקראת בנושא. הפורום ממשיך לזכור את מיקום הקריאה שלך.",
         category: "ממשק ותצוגה",
         originalFile: "ביטול התראה חזור לפוסט אחרון.txt",
         version: "1.2.0",
@@ -29074,7 +29100,8 @@
     {
         id: "confirm-downvote",
         name: "מתמחים טופ - אישור דיסלייק",
-        description: "מוסיף חלון אישור לפני מתן דיסלייק באתר מתמחים טופ",
+        title: "אישור לפני דיסלייק",
+        description: "לפני מתן דיסלייק נפתח חלון שבו אפשר לאשר או לבטל. הסרת דיסלייק שכבר נתת מתבצעת מיד.",
         category: "תוכן ופוסטים",
         originalFile: "אישור דיסלייק.txt",
         version: "1.0.0",
@@ -29254,7 +29281,8 @@
     {
         id: "hide-deleted-posts",
         name: "מתמחים טופ - הסתרת פוסטים מחוקים",
-        description: "מסתיר אוטומטית פוסטים ותגובות שנמחקו בפורום מתמחים טופ",
+        title: "הסתרת פוסטים מחוקים",
+        description: "מסתיר בדיון את שורות הפוסטים שסומנו כמחוקים. כיבוי ורענון יחזירו את התצוגה הרגילה בהתאם להרשאות שלך בפורום.",
         category: "תוכן ופוסטים",
         originalFile: "הסתרת פוסטים מחוקים.txt",
         version: "1.0.0",
@@ -29330,7 +29358,8 @@
     {
         id: "peer-detection",
         name: "מתמחים טופ - זיהוי הדדי בין משתמשי הסקריפט",
-        description: "מזהה ומציג אינדיקטור על משתמשים אחרים בפורום שמתקינים ומשתמשים בסקריפט NodeBB Unified",
+        title: "תג Unified ליד שם הכותב",
+        description: "מוסיף סימן נסתר לטקסט בשליחת טפסים ובהקשת Enter בצ׳אט. כשמזוהה הסימן מחוץ לציטוט, מוצג תג Unified ליד הכותב. לתג הסגול שעל התמונה יש מתג נפרד בחיווי הנוכחות.",
         category: "קהילה ואינטראקציה",
         originalFile: "זיהוי הדדי בין משתמשים.txt",
         version: "1.0.0",
@@ -29528,7 +29557,8 @@
     {
         id: "last-post-preview",
         name: "מתמחים טופ - תצוגה מקדימה לפוסטים אחרונים",
-        description: "מציג חלונית תצוגה מקדימה עם תוכן הפוסט האחרון בעת רחיפה על הקישור לפוסט האחרון ברשימת הנושאים",
+        title: "תצוגה מקדימה של הפוסט האחרון",
+        description: "ברשימת הנושאים, הצבעה על הקישור לפוסט האחרון מציגה חלונית עם תוכנו. כך אפשר לקרוא את העדכון בלי לפתוח את הנושא.",
         category: "תוכן ופוסטים",
         originalFile: "תצוגה מקדימה פוסט אחרון.txt",
         version: "1.0.0",
@@ -29635,7 +29665,8 @@
     {
         id: "profile-last-seen",
         name: "מתמחים טופ - זמן חיבור אחרון בפרופיל",
-        description: "מציג את תאריך וזמן החיבור האחרון של המשתמש בחלונית הפרופיל ובכרטיסי משתמש",
+        title: "זמן חיבור אחרון",
+        description: "מציג בכרטיס המשתמש ובחלונית הפרופיל מתי המשתמש נראה לאחרונה, כאשר המידע זמין בפורום.",
         category: "ממשק ותצוגה",
         originalFile: "זמן חיבור אחרון בפרופיל.txt",
         version: "1.0.0",
@@ -29757,7 +29788,8 @@
     {
         id: "mitmachim-roadmap",
         name: "מתמחים טופ - מעקב פיתוח",
-        description: "יצירה ועריכה של טבלאות שיפורים ותקלות בפוסטים, חיפוש וסינון לפי מצב",
+        title: "מעקב פיתוח",
+        description: "בעורך הפוסט לוחצים על ״מעקב פיתוח״ או על Alt+Shift+M כדי ליצור ולעדכן טבלת שיפורים ותקלות. בקריאה אפשר לחפש ולסנן לפי מצב. אם הסקריפט העצמאי פעיל, הטבלאות ימשיכו לפעול גם אחרי כיבוי המודול.",
         category: "ממשק ותצוגה",
         originalFile: "Mitmachim-Roadmap/Mitmachim-Roadmap.user.js",
         version: "1.1.1",
@@ -30935,18 +30967,22 @@ scan();
 
         return modules.filter(module => {
             const matchesCategory = category === 'הכול' || module.category === category;
-            const haystack = `${module.name} ${module.description} ${module.originalFile}`
+            const haystack = `${module.name} ${module.title} ${module.description} ${module.originalFile}`
                 .toLocaleLowerCase('he');
 
             return matchesCategory && (!search || haystack.includes(search));
         });
     }
 
+    function helpButton(id, title) {
+        return `<button type="button" class="help-button" aria-expanded="false"
+            aria-controls="help-${id}" aria-label="הסבר על ${escapeHtml(title)}">?</button>`;
+    }
+
     function renderModuleCard(module) {
         const moduleRuntime = runtime.get(module.id);
         const status = moduleStatus(module);
         const enabled = isModuleEnabled(module);
-        const available = isModuleAvailable(module);
         const diagnostic = managerState.panel.diagnostic;
         const commands = moduleRuntime.commands
             .map(
@@ -30986,15 +31022,15 @@ scan();
                 <div class="module-main">
                     <div class="module-copy">
                         <div class="module-heading">
-                            <h3>${escapeHtml(module.name)}</h3>
+                            <h3>${escapeHtml(module.title)}</h3>
                             <span class="status ${status.key}">${escapeHtml(status.text)}</span>
                         </div>
-                        <p>${escapeHtml(module.description)}</p>
                         <div class="module-meta">
                             <span>${escapeHtml(module.category)}</span>
                             <span>${escapeHtml(module.author || 'מחבר לא צוין')}</span>
                         </div>
                     </div>
+                    ${helpButton(module.id, module.title)}
                     <label class="switch" title="שינוי מצב המודול ייכנס לתוקף לאחר רענון">
                         <input
                             type="checkbox"
@@ -31002,9 +31038,10 @@ scan();
                             ${enabled ? 'checked' : ''}
                         >
                         <span class="switch-track" aria-hidden="true"></span>
-                        <span class="sr-only">הפעל או כבה את ${escapeHtml(module.name)}</span>
+                        <span class="sr-only">הפעל או כבה את ${escapeHtml(module.title)}</span>
                     </label>
                 </div>
+                <p class="help-text" id="help-${module.id}" hidden>${escapeHtml(module.description)}</p>
                 ${
                     commands
                         ? `<div class="original-commands"><span>פקודות מקוריות:</span>${commands}</div>`
@@ -31048,9 +31085,22 @@ scan();
             .join('');
 
         diagnosticToggle.checked = managerState.panel.diagnostic;
+        const expanded = moduleList.querySelector('.help-button[aria-expanded="true"]')?.getAttribute('aria-controls');
+        const focused = shadow.activeElement;
         moduleList.innerHTML = filtered.length
             ? filtered.map(renderModuleCard).join('')
             : '<div class="empty-state">לא נמצאו מודולים התואמים לחיפוש.</div>';
+
+        if (expanded) {
+            const button = moduleList.querySelector(`[aria-controls="${expanded}"]`);
+            if (button) {
+                setHelpOpen(shadow, button, true);
+                if (focused?.getAttribute('aria-controls') === expanded) button.focus({ preventScroll: true });
+            }
+        }
+        if (focused?.dataset.moduleToggle) {
+            moduleList.querySelector(`[data-module-toggle="${focused.dataset.moduleToggle}"]`)?.focus({ preventScroll: true });
+        }
 
         countBox.textContent = `${filtered.length} מתוך ${modules.length} מודולים`;
 
@@ -31068,6 +31118,23 @@ scan();
                 :host {
                     all: initial;
                     color-scheme: light dark;
+                    --surface: var(--bs-body-bg, light-dark(#fff, #192332));
+                    --canvas: var(--bs-tertiary-bg, light-dark(#f5f7fa, #111925));
+                    --ink: var(--bs-body-color, light-dark(#172033, #eff4fb));
+                    --muted: var(--bs-secondary-color, light-dark(#52627a, #b3c1d3));
+                    --line: var(--bs-border-color, light-dark(#dae1eb, #39495c));
+                    --accent: var(--bs-primary, #2563eb);
+                    --link: var(--bs-link-color, light-dark(#174ca7, #a5caff));
+                    --tint: color-mix(in srgb, var(--accent) 8%, var(--surface));
+                    accent-color: var(--accent);
+                }
+
+                :host-context([data-bs-theme="dark"]) { color-scheme: dark; }
+                :host-context([data-bs-theme="light"]) { color-scheme: light; }
+
+                :focus-visible, .switch input:focus-visible + .switch-track {
+                    outline: 2px solid var(--link);
+                    outline-offset: 2px;
                 }
 
                 *, *::before, *::after {
@@ -31096,17 +31163,18 @@ scan();
                     background: rgba(15, 23, 42, 0.58);
                     backdrop-filter: blur(3px);
                     direction: rtl;
-                    font-family: Arial, "Noto Sans Hebrew", sans-serif;
+                    font: 15px/1.5 var(--bs-body-font-family, system-ui, Arial, sans-serif);
+                    grid-template-columns: minmax(0, 1fr);
                 }
 
                 .panel {
-                    width: min(980px, 100%);
+                    width: min(900px, 100%);
                     max-height: min(880px, calc(100vh - 36px));
                     display: flex;
                     flex-direction: column;
                     overflow: hidden;
-                    color: #172033;
-                    background: #f8fafc;
+                    color: var(--ink);
+                    background: var(--canvas);
                     border: 1px solid rgba(148, 163, 184, 0.55);
                     border-radius: 18px;
                     box-shadow: 0 24px 70px rgba(15, 23, 42, 0.35);
@@ -31119,7 +31187,7 @@ scan();
                     gap: 20px;
                     padding: 20px 22px 16px;
                     color: #ffffff;
-                    background: linear-gradient(135deg, #1d4ed8, #4338ca);
+                    background: linear-gradient(115deg, color-mix(in srgb, var(--accent) 55%, #102743), color-mix(in srgb, var(--accent) 85%, #102743));
                 }
 
                 .panel-header h1 {
@@ -31161,27 +31229,78 @@ scan();
                     gap: 10px;
                     align-items: center;
                     padding: 14px 18px;
-                    background: #ffffff;
-                    border-bottom: 1px solid #e2e8f0;
+                    background: var(--surface);
+                    border-bottom: 1px solid var(--line);
                 }
 
                 .toolbar input[type="search"], .toolbar select {
                     width: 100%;
                     min-height: 40px;
                     padding: 8px 11px;
-                    color: #172033;
-                    background: #ffffff;
-                    border: 1px solid #cbd5e1;
+                    color: var(--ink);
+                    background: var(--surface);
+                    border: 1px solid var(--line);
                     border-radius: 10px;
-                    outline: none;
+                    min-width: 0;
                 }
 
-                .diagnostic-control {
-                    display: inline-flex;
+                .panel-content {
+                    overflow: auto;
+                    overscroll-behavior: contain;
+                    scrollbar-color: var(--line) transparent;
+                    padding: 0 18px 18px;
+                }
+
+                .toolbar, .panel-header { flex-shrink: 0; }
+                .setting-row, .setting-row label {
+                    display: flex;
                     align-items: center;
-                    gap: 7px;
-                    white-space: nowrap;
-                    font-size: 13px;
+                    gap: 8px;
+                    font-size: 14px;
+                }
+
+                .setting-row label, .switch { cursor: pointer; }
+                .setting-row input { width: 17px; height: 17px; margin: 0; flex: none; }
+                #nbbu-presence-settings {
+                    background: var(--surface);
+                    border: 1px solid var(--line);
+                    border-inline-start: 4px solid #8b5cf6;
+                    border-radius: 12px;
+                    padding: 12px 16px;
+                    margin-bottom: 12px;
+                }
+                #nbbu-presence-settings .setting-row { margin-top: 6px; }
+                #nbbu-presence-settings .help-button { margin-inline-start: auto; }
+
+                .help-button {
+                    flex: none;
+                    width: 28px;
+                    height: 28px;
+                    padding: 0;
+                    border-radius: 50%;
+                    border: 1px solid var(--line);
+                    background: var(--surface);
+                    color: var(--link);
+                    font: 700 16px/1 Arial, sans-serif;
+                }
+
+                .help-button:hover, .help-button[aria-expanded="true"],
+                .action-button:hover, .original-command:hover {
+                    border-color: var(--link);
+                    background: var(--tint);
+                    color: var(--link);
+                }
+
+                .help-text {
+                    margin: 10px 0 0;
+                    padding: 10px 14px;
+                    color: var(--ink);
+                    background: var(--tint);
+                    border-inline-start: 3px solid var(--accent);
+                    border-radius: 8px;
+                    line-height: 1.7;
+                    font-size: 14px;
+                    scroll-margin: 12px;
                 }
 
                 .action-row {
@@ -31189,17 +31308,15 @@ scan();
                     flex-wrap: wrap;
                     gap: 8px;
                     align-items: center;
-                    padding: 10px 18px;
-                    background: #f8fafc;
-                    border-bottom: 1px solid #e2e8f0;
+                    padding: 14px 0;
                 }
 
                 .action-button, .original-command {
                     min-height: 34px;
                     padding: 7px 11px;
-                    color: #1e3a8a;
-                    background: #eff6ff;
-                    border: 1px solid #bfdbfe;
+                    color: var(--link);
+                    background: var(--surface);
+                    border: 1px solid var(--line);
                     border-radius: 9px;
                     font-size: 13px;
                     font-weight: 600;
@@ -31213,7 +31330,7 @@ scan();
 
                 .module-count {
                     margin-inline-start: auto;
-                    color: #64748b;
+                    color: var(--muted);
                     font-size: 13px;
                 }
 
@@ -31230,14 +31347,13 @@ scan();
                 .module-list {
                     display: grid;
                     gap: 10px;
-                    padding: 14px 18px 20px;
-                    overflow: auto;
+                    grid-template-columns: minmax(0, 1fr);
                 }
 
                 .module-card {
                     padding: 14px;
-                    background: #ffffff;
-                    border: 1px solid #e2e8f0;
+                    background: var(--surface);
+                    border: 1px solid var(--line);
                     border-radius: 13px;
                     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
                 }
@@ -31245,7 +31361,7 @@ scan();
                 .module-main {
                     display: flex;
                     align-items: center;
-                    gap: 16px;
+                    gap: 12px;
                 }
 
                 .module-copy {
@@ -31260,25 +31376,21 @@ scan();
                     gap: 8px;
                 }
 
-                .module-heading h3 {
+                h3 {
                     margin: 0;
-                    color: #0f172a;
+                    color: var(--ink);
                     font-size: 16px;
                 }
 
-                .module-copy p {
-                    margin: 6px 0;
-                    color: #475569;
-                    font-size: 13px;
-                    line-height: 1.45;
-                }
+                .module-card:focus-within { border-color: var(--link); }
 
                 .module-meta {
                     display: flex;
                     flex-wrap: wrap;
                     gap: 5px 10px;
-                    color: #64748b;
-                    font-size: 11px;
+                    color: var(--muted);
+                    font-size: 12px;
+                    margin-top: 3px;
                 }
 
                 .status {
@@ -31292,7 +31404,7 @@ scan();
                 .status.failed { color: #991b1b; background: #fee2e2; }
                 .status.reload { color: #92400e; background: #fef3c7; }
                 .status.unavailable { color: #475569; background: #e2e8f0; }
-                .status.disabled { color: #64748b; background: #f1f5f9; }
+                .status.disabled { color: var(--muted); background: #f1f5f9; }
                 .status.waiting { color: #1e40af; background: #dbeafe; }
 
                 .switch {
@@ -31323,14 +31435,14 @@ scan();
                     right: 3px;
                     width: 20px;
                     height: 20px;
-                    background: #ffffff;
+                    background: white;
                     border-radius: 50%;
                     box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
                     transition: 0.16s ease;
                 }
 
                 .switch input:checked + .switch-track {
-                    background: #2563eb;
+                    background: var(--accent);
                 }
 
                 .switch input:checked + .switch-track::after {
@@ -31349,8 +31461,8 @@ scan();
                     gap: 6px;
                     margin-top: 11px;
                     padding-top: 10px;
-                    border-top: 1px dashed #cbd5e1;
-                    color: #64748b;
+                    border-top: 1px dashed var(--line);
+                    color: var(--muted);
                     font-size: 12px;
                 }
 
@@ -31363,7 +31475,7 @@ scan();
                 .diagnostic-details {
                     margin: 11px 0 0;
                     padding: 10px;
-                    background: #f8fafc;
+                    background: var(--canvas);
                     border-radius: 9px;
                     font-size: 11px;
                     overflow-wrap: anywhere;
@@ -31381,7 +31493,7 @@ scan();
 
                 .empty-state {
                     padding: 30px;
-                    color: #64748b;
+                    color: var(--muted);
                     text-align: center;
                 }
 
@@ -31390,27 +31502,29 @@ scan();
                     .panel {
                         width: 100%;
                         height: 100vh;
+                        height: 100dvh;
                         max-height: none;
                         border-radius: 0;
                     }
-                    .toolbar { grid-template-columns: 1fr; }
+                    .toolbar {
+                        grid-template-columns: minmax(0, 1fr) auto;
+                        padding: 10px 12px;
+                    }
+                    .toolbar input[type="search"] { grid-column: 1 / -1; }
+                    .panel-header { padding: 12px 14px; }
+                    .panel-header h1 { font-size: 20px; }
+                    .panel-content { padding: 0 10px 16px; }
+                    .module-main { gap: 8px; }
+                    .module-card { padding: 12px; }
+                    .help-button { width: 32px; height: 32px; }
+                    .action-button { padding: 6px 8px; }
                     .module-count { width: 100%; margin-inline-start: 0; }
                     .diagnostic-details div { grid-template-columns: 1fr; }
                 }
 
-                @media (prefers-color-scheme: dark) {
-                    .panel { color: #e2e8f0; background: #0f172a; border-color: #334155; }
-                    .toolbar, .module-card { background: #111827; border-color: #334155; }
-                    .toolbar input[type="search"], .toolbar select {
-                        color: #e2e8f0;
-                        background: #0f172a;
-                        border-color: #475569;
-                    }
-                    .action-row { background: #0f172a; border-color: #334155; }
-                    .module-heading h3 { color: #f8fafc; }
-                    .module-copy p, .module-meta, .module-count, .original-commands { color: #94a3b8; }
-                    .diagnostic-details { background: #0f172a; }
-                    .module-list { scrollbar-color: #475569 transparent; }
+                @media (max-height: 450px) {
+                    .panel { overflow: auto; }
+                    .panel-content { overflow: visible; }
                 }
             </style>
 
@@ -31419,7 +31533,7 @@ scan();
                     <header class="panel-header">
                         <div>
                             <h1 id="nodebb-unified-title">NodeBB Unified</h1>
-                            <p>ניהול מרכזי למודולים המקוריים · גרסה ${escapeHtml(UNIFIED_VERSION)}</p>
+                            <p>גרסה ${escapeHtml(UNIFIED_VERSION)} · שינויי מודולים דורשים רענון</p>
                         </div>
                         <button type="button" class="close-button" data-action="close" aria-label="סגור">×</button>
                     </header>
@@ -31427,23 +31541,38 @@ scan();
                     <div class="toolbar">
                         <input type="search" data-role="search" placeholder="חיפוש מודול..." aria-label="חיפוש מודול">
                         <select data-role="category" aria-label="קטגוריה"></select>
-                        <label class="diagnostic-control">
-                            <input type="checkbox" data-role="diagnostic">
-                            מצב אבחון
-                        </label>
+                        <div class="setting-row">
+                            <label><input type="checkbox" data-role="diagnostic"> מצב אבחון</label>
+                            ${helpButton('diagnostic', 'מצב אבחון')}
+                        </div>
                     </div>
+                    <div class="panel-content">
+                        <p id="help-diagnostic" class="help-text" hidden>מציג בכל כרטיס פרטים לבדיקת תקלות, כולל גרסת המודול, מועד הטעינה, מפתחות האחסון ושגיאת הפעלה אם אירעה.</p>
+                        <div class="action-row">
+                            <button type="button" class="action-button" data-action="enable-all">הפעל הכול</button>
+                            <button type="button" class="action-button danger" data-action="disable-all">כבה הכול</button>
+                            <button type="button" class="action-button" data-action="reset">שחזר ברירות מחדל</button>
+                            <button type="button" class="action-button" data-action="export">ייצוא הגדרות ונתונים</button>
+                            <button type="button" class="action-button" data-action="import">ייבוא הגדרות ונתונים</button>
+                            <span class="module-count" data-role="count"></span>
+                        </div>
 
-                    <div class="action-row">
-                        <button type="button" class="action-button" data-action="enable-all">הפעל הכול</button>
-                        <button type="button" class="action-button danger" data-action="disable-all">כבה הכול</button>
-                        <button type="button" class="action-button" data-action="reset">שחזר ברירות מחדל</button>
-                        <button type="button" class="action-button" data-action="export">ייצוא הגדרות ונתונים</button>
-                        <button type="button" class="action-button" data-action="import">ייבוא הגדרות ונתונים</button>
-                        <span class="module-count" data-role="count"></span>
+                        <div class="failure-box" data-role="failures" hidden></div>
+                        <section id="nbbu-presence-settings" hidden>
+                            <h3>חיווי נוכחות במתמחים טופ</h3>
+                            <div class="setting-row">
+                                <label><input type="checkbox" data-nbbu="enabled"> סימון הנוכחות שלי והצגת תגי נוכחות</label>
+                                ${helpButton('presence', 'חיווי נוכחות')}
+                            </div>
+                            <p id="help-presence" class="help-text" hidden>מוסיף סימן נסתר לפוסטים ולהודעות צ׳אט שיוצאים ממך. משתמשי הסקריפט יכולים לזהות אותך ולראות תג סגול על התמונה שלך. כיבוי מפסיק סימון חדש ומסתיר אצלך את התגים הסגולים. הסימנים שכבר פורסמו נשארים. שינוי ההגדרה מרענן את הדף מיד.</p>
+                            <div class="setting-row">
+                                <label><input type="checkbox" data-nbbu="usersFilter"> הצגת משתמשי הסקריפט בלבד בדף המשתמשים</label>
+                                ${helpButton('users-filter', 'סינון משתמשי הסקריפט')}
+                            </div>
+                            <p id="help-users-filter" class="help-text" hidden>כשחיווי הנוכחות פעיל, בדף המשתמשים יוצגו רק מי שזוהו לפי הסימון בתוכן שפרסמו. הזיהוי עשוי לקחת כמה רגעים. כיבוי המסנן מחזיר את הרשימה המלאה.</p>
+                        </section>
+                        <main class="module-list" data-role="module-list"></main>
                     </div>
-
-                    <div class="failure-box" data-role="failures" hidden></div>
-                    <main class="module-list" data-role="module-list"></main>
                 </section>
             </div>
         `;
@@ -32339,6 +32468,11 @@ scan();
         refreshOpenPanel();
     }
 
+    function setHelpOpen(shadow, button, open) {
+        button.setAttribute('aria-expanded', String(open));
+        shadow.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+    }
+
     function bindPanelEvents(host, shadow) {
         shadow.addEventListener('input', event => {
             const target = event.target;
@@ -32409,6 +32543,16 @@ scan();
                 return;
             }
 
+            if (target.matches('.help-button')) {
+                const current = shadow.querySelector('.help-button[aria-expanded="true"]');
+                if (current) setHelpOpen(shadow, current, false);
+                if (current !== target) {
+                    setHelpOpen(shadow, target, true);
+                    shadow.getElementById(target.getAttribute('aria-controls')).scrollIntoView({ block: 'nearest' });
+                }
+                return;
+            }
+
             const action = target.dataset.action;
 
             if (action === 'close') {
@@ -32452,6 +32596,12 @@ scan();
             if (event.key === 'Escape') {
                 event.preventDefault();
                 event.stopPropagation();
+                const current = shadow.querySelector('.help-button[aria-expanded="true"]');
+                if (current) {
+                    setHelpOpen(shadow, current, false);
+                    current.focus();
+                    return;
+                }
                 closePanel();
             }
         });
@@ -34224,8 +34374,6 @@ scan();
     }
 
     /* ---------- טוגלים גרפיים בפאנל ההגדרות המרכזי (Shadow DOM פתוח) ---------- */
-    const CHECK_MINI = '<svg viewBox="0 0 24 24" width="10" height="10" fill="none">'
-        + '<path d="M20 6L9 17l-5-5" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     function syncPanelToggles(root) {
         const sec = root.getElementById('nbbu-presence-settings');
         if (!sec) return;
@@ -34236,23 +34384,13 @@ scan();
         const host = document.getElementById(PANEL_HOST_ID);
         const root = host && host.shadowRoot;
         if (!root) return;
-        const panel = root.querySelector('.panel');
-        const moduleList = root.querySelector('[data-role="module-list"]');
-        if (!panel || !moduleList) return;
-        if (root.getElementById('nbbu-presence-settings')) { syncPanelToggles(root); return; }
-        const sec = document.createElement('section');
-        sec.id = 'nbbu-presence-settings';
-        sec.style.cssText = 'margin:0 16px 10px;padding:12px 14px;border:1px solid rgba(139,92,246,.35);'
-            + 'border-radius:10px;background:rgba(139,92,246,.06);font:inherit;';
-        sec.innerHTML = '<div style="display:flex;align-items:center;gap:8px;font-weight:800;color:#7c3aed;margin-bottom:8px;">'
-            + '<span style="display:inline-flex;width:16px;height:16px;border-radius:50%;background:#8b5cf6;align-items:center;justify-content:center;">'
-            + CHECK_MINI + '</span> חיווי נוכחות "משתמש בסקריפט"</div>'
-            + '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:6px 0;">'
-            + '<input type="checkbox" data-nbbu="enabled"><span>סמן אותי כמשתמש הסקריפט '
-            + '<small style="opacity:.7">(כבוי = מוסתר, וגם לא רואה אף מסומן)</small></span></label>'
-            + '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:6px 0;">'
-            + '<input type="checkbox" data-nbbu="usersFilter"><span>בדף /users: הצג רק משתמשי הסקריפט</span></label>';
-        panel.insertBefore(sec, moduleList);
+        const sec = root.getElementById('nbbu-presence-settings');
+        if (!sec) return;
+        if (!sec.hidden) {
+            syncPanelToggles(root);
+            return;
+        }
+        sec.hidden = false;
         sec.querySelector('[data-nbbu="enabled"]').addEventListener('change', e => {
             enabled = e.target.checked;
             GM_setValue(ENABLED_KEY, enabled);
