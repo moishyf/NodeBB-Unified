@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NodeBB Unified – אוסף הכלים המאוחד
 // @namespace    https://mitmachim.top/nodebb-unified/
-// @version      2.3.1
+// @version      2.3.2
 // @description  מאחד את סקריפטי NodeBB המקוריים במודולים מבודדים עם פאנל ניהול מרכזי, גיבוי ואבחון
 // @author       מחברי הסקריפטים המקוריים
 // @updateURL    https://raw.githubusercontent.com/moishyf/NodeBB-Unified/main/NodeBB-Unified.user.js
@@ -15980,7 +15980,7 @@
         id: "empty-chat-cleanup",
         name: "ניקוי צ'אטים ריקים - מתמחים טופ",
         title: "הסתרת שיחות ריקות",
-        description: "מסתיר מהרשימה שיחות שהתצוגה המקדימה שלהן ריקה או פגומה. גם שיחה עם מדיה בלבד עלולה להיעלם. כיבוי ורענון יחזירו אותה לרשימה.",
+        description: "מסתיר מהרשימה שיחות שהתצוגה המקדימה שלהן ריקה או פגומה. תמונה, סרטון, שמע או קישור בתצוגה המקדימה משאירים את השיחה גלויה גם בלי טקסט.",
         category: "צ'אט",
         originalFile: "ניקוי צ'אטים ריקים.txt",
         version: "1.1.0",
@@ -15993,8 +15993,8 @@
         storageKeys: [],
         sourceSha256: "a12f30cdc47cfbdad1406ba138c8b6a3f086435fec0a74b0cdcc6f988389a7d2",
         originalBodySha256: "d52295e48046c4206a04dc793169df27b01b7a54abc0cd5d6121b0f230555746",
-        embeddedBodySha256: "d52295e48046c4206a04dc793169df27b01b7a54abc0cd5d6121b0f230555746",
-        mergeChanges: [],
+        embeddedBodySha256: "e7c3078cc47896bc33048062dfe6123083b794b57506b95c7e16ae3e19bbcbdd",
+        mergeChanges: ["שמירה על תצוגות מדיה וצמצום סריקות"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -16038,13 +16038,9 @@
     function isEmptyOrBrokenChat(room) {
         const teaser = room.querySelector(TEASER_SELECTOR);
 
-        /*
-         * זה העיקרון שבו השתמש התוסף המקורי:
-         *
-         * 1. אין בכלל אזור של הודעה אחרונה.
-         * 2. או שיש אזור כזה, אבל אין בו שום טקסט.
-         */
-        return !teaser || teaser.textContent.trim() === '';
+        const preview = teaser || room.querySelector('[component="chat/room/teaser"]');
+        return !preview || (!preview.textContent.trim() &&
+            !preview.querySelector('img, video, audio, a[href], [component="chat/message/attachment"]'));
     }
 
     /*
@@ -16089,33 +16085,18 @@
         }, CHECK_DELAY);
     }
 
-    /*
-     * רשימת הצ'אטים במתמחים טופ נטענת באופן דינמי,
-     * ולכן מאזינים לכל שינוי בעמוד.
-     */
+    // Only room updates and newly inserted lists can change the result.
     const observer = new MutationObserver(mutations => {
-        let relevantChange = false;
-
         for (const mutation of mutations) {
-            if (mutation.type === 'characterData') {
-                relevantChange = true;
-                break;
+            const target = mutation.target.nodeType === Node.TEXT_NODE
+                ? mutation.target.parentElement : mutation.target;
+            if (target?.closest(ROOM_SELECTOR) || Array.from(mutation.addedNodes).some(node =>
+                node.nodeType === Node.ELEMENT_NODE &&
+                (node.matches(ROOM_SELECTOR) || node.querySelector(ROOM_SELECTOR))
+            )) {
+                scheduleScan();
+                return;
             }
-
-            if (
-                mutation.type === 'childList' &&
-                (
-                    mutation.addedNodes.length ||
-                    mutation.removedNodes.length
-                )
-            ) {
-                relevantChange = true;
-                break;
-            }
-        }
-
-        if (relevantChange) {
-            scheduleScan();
         }
     });
 
@@ -29278,8 +29259,8 @@
         storageKeys: ["mitmachim_hide_deleted_posts_enabled_v1"],
         sourceSha256: "",
         originalBodySha256: "",
-        embeddedBodySha256: "",
-        mergeChanges: [],
+        embeddedBodySha256: "6ecf2f53bf80558c2e33a83fefbf85e02c4409952a57b9a1728d8ce1f14d4224",
+        mergeChanges: ["הסתרה באמצעות CSS בלבד כדי לאפשר שחזור פוסט"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -29305,35 +29286,12 @@
 
     GM_addStyle(`
         [component="post"].deleted,
-        li.deleted,
+        ul.posts > li.deleted,
+        .posts-list > li.deleted,
         .post-row.deleted {
             display: none !important;
         }
     `);
-
-    function hideDeletedPosts() {
-        if (typeof $ !== 'undefined') {
-            try {
-                $('li.deleted .content:contains("פוסט זה נמחק"), [component="post"].deleted').closest('li.deleted, [component="post"]').hide();
-            } catch (_) {}
-        }
-
-        document.querySelectorAll('[component="post"].deleted, li.deleted, .post-row.deleted').forEach(el => {
-            el.style.setProperty('display', 'none', 'important');
-        });
-    }
-
-    hideDeletedPosts();
-
-    if (typeof $ !== 'undefined') {
-        $(window).on('action:posts.loaded action:topic.loaded action:ajaxify.end', hideDeletedPosts);
-    }
-
-    const observer = new MutationObserver(hideDeletedPosts);
-    observer.observe(document.body || document.documentElement, {
-        childList: true,
-        subtree: true
-    });
 })();
 /* SOURCE_END: הסתרת פוסטים מחוקים.txt */
         }
@@ -29661,7 +29619,7 @@
         id: "profile-last-seen",
         name: "מתמחים טופ - זמן חיבור אחרון בפרופיל",
         title: "זמן חיבור אחרון",
-        description: "מציג בכרטיס המשתמש ובחלונית הפרופיל מתי המשתמש נראה לאחרונה, כאשר המידע זמין בפורום. בפרופיל יוצג גם חיווי הרחקה אם הפורום מדווח עליה.",
+        description: "מציג בכרטיס המשתמש ובחלונית הפרופיל מתי המשתמש נראה לאחרונה, כאשר המידע זמין בפורום. אפשר לסגור כרטיס צף עם Esc כשמנגנון הסגירה של הפורום זמין. בפרופיל יוצג גם חיווי הרחקה אם הפורום מדווח עליה.",
         category: "ממשק ותצוגה",
         originalFile: "זמן חיבור אחרון בפרופיל.txt",
         version: "1.0.0",
@@ -29674,8 +29632,8 @@
         storageKeys: ["mitmachim_profile_last_seen_enabled_v1"],
         sourceSha256: "",
         originalBodySha256: "",
-        embeddedBodySha256: "6d21da3f074158a59229b0c35df1027e1fd38109c5409435e4e5986d633c0458",
-        mergeChanges: ["רענון חיבור אחרון וחיווי הרחקה בפרופיל"],
+        embeddedBodySha256: "c697b97abf07f724cfba8f7dfe5c86e52925e8d80bd92cbd15d054522f30e090",
+        mergeChanges: ["רענון חיבור אחרון וחיווי הרחקה בפרופיל", "סגירה עם Esc, איחוד בקשות וסריקה ממוקדת"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -29718,11 +29676,23 @@
         return date.toLocaleDateString('he-IL');
     }
 
+    const pending = new Map();
     async function fetchLastSeen(uid, userslug) {
         const cacheKey = uid ? 'uid:' + uid : 'slug:' + userslug;
         const cached = cache.get(cacheKey);
         if (cached && Date.now() - cached.fetched < 60000) return formatTimeAgo(cached.timestamp);
+        if (pending.has(cacheKey)) return pending.get(cacheKey);
 
+        const request = requestLastSeen(uid, userslug, cacheKey);
+        pending.set(cacheKey, request);
+        try {
+            return await request;
+        } finally {
+            pending.delete(cacheKey);
+        }
+    }
+
+    async function requestLastSeen(uid, userslug, cacheKey) {
         try {
             const url = uid ? `${location.origin}/api/user/uid/${uid}` : `${location.origin}/api/user/${userslug}`;
             const res = await fetch(url);
@@ -29757,7 +29727,10 @@
 
         popover.setAttribute('data-mt-lastseen-processed', 'true');
         const lastSeenText = await fetchLastSeen(uid, userslug);
-        if (!lastSeenText) return;
+        if (!lastSeenText || !targetContainer.isConnected) {
+            popover.removeAttribute('data-mt-lastseen-processed');
+            return;
+        }
 
         const el = document.createElement('div');
         el.className = 'mt-popover-lastseen';
@@ -29789,22 +29762,49 @@
         heading.appendChild(label);
     }
 
-    function scanPopovers() {
-        updateProfileBan();
-        const popovers = document.querySelectorAll(':is([component="user/card"], .user-card, .popover):not([data-mt-lastseen-processed])');
-        popovers.forEach(enhanceUserPopover);
-    }
+    // Let Bootstrap clean up its own trigger state and aria-describedby.
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing ||
+            event.target.closest?.('input, textarea, select, [contenteditable="true"]') ||
+            document.querySelector('.modal.show, .dropdown-menu.show, .offcanvas.show, dialog[open]')) return;
 
-    scanPopovers();
-
-    window.addEventListener('action:ajaxify.end', scanPopovers);
-    const observer = new MutationObserver(records => {
-        for (const record of records) {
-            if (Array.from(record.addedNodes).some(node => node.nodeType === Node.ELEMENT_NODE)) {
-                scanPopovers();
+        for (const card of document.querySelectorAll('.popover.show[id]')) {
+            if (!card.querySelector('a[href*="/user/"]')) continue;
+            const trigger = document.querySelector('[aria-describedby~="' + CSS.escape(card.id) + '"]');
+            if (!trigger) continue;
+            const Popover = window.bootstrap?.Popover || window.jQuery?.fn?.popover?.Constructor;
+            const instance = Popover?.getInstance?.(trigger) || window.jQuery?.(trigger).data('bs.popover');
+            if (instance) {
+                instance.hide();
                 break;
             }
         }
+    });
+
+    const cardSelector = '[component="user/card"], .user-card, .popover';
+    function scanPopovers() {
+        updateProfileBan();
+        document.querySelectorAll(cardSelector).forEach(enhanceUserPopover);
+    }
+
+    scanPopovers();
+    window.addEventListener('action:ajaxify.end', scanPopovers);
+    const observer = new MutationObserver(records => {
+        if (location.pathname.includes('/user/') || document.getElementById('mt-profile-banned')) {
+            updateProfileBan();
+        }
+        const cards = new Set();
+        for (const record of records) {
+            for (const node of record.addedNodes) {
+                if (node.nodeType !== Node.ELEMENT_NODE) continue;
+                const card = node.closest(cardSelector);
+                if (card) cards.add(card);
+                node.querySelectorAll(cardSelector).forEach(item => cards.add(item));
+            }
+        }
+        cards.forEach(card => {
+            if (card.isConnected) enhanceUserPopover(card);
+        });
     });
     observer.observe(document.body || document.documentElement, { childList: true, subtree: true });
 })();
@@ -30175,7 +30175,7 @@ scan();
     }
     ];
 
-    const UNIFIED_VERSION = '2.3.1';
+    const UNIFIED_VERSION = '2.3.2';
     const MANAGER_STATE_KEY = 'nodebb-unified:manager-state:v1';
     const AUTOMATIC_BACKUP_KEY = 'nodebb-unified:automatic-backup:v1';
     const PANEL_HOST_ID = 'nodebb-unified-manager-host-v1';
