@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NodeBB Unified – אוסף הכלים המאוחד
 // @namespace    https://mitmachim.top/nodebb-unified/
-// @version      2.3.0
+// @version      2.3.1
 // @description  מאחד את סקריפטי NodeBB המקוריים במודולים מבודדים עם פאנל ניהול מרכזי, גיבוי ואבחון
 // @author       מחברי הסקריפטים המקוריים
 // @updateURL    https://raw.githubusercontent.com/moishyf/NodeBB-Unified/main/NodeBB-Unified.user.js
@@ -39,6 +39,16 @@
             '"': '&quot;',
             "'": '&#39;'
         })[character]);
+    }
+
+    function chatSuggestionsOpen(field) {
+        if (field.getAttribute('aria-expanded') === 'true' || field.getAttribute('aria-activedescendant')) return true;
+        const menus = document.querySelectorAll(
+            '.textcomplete-dropdown, .autocomplete-suggestions, .ui-autocomplete, .tribute-container, .chat-input [role="listbox"]'
+        );
+        return Array.from(menus).some(menu =>
+            menu.getClientRects().length && menu.querySelector('li, [role="option"], .autocomplete-suggestion')
+        );
     }
 
     const modules = [
@@ -4217,8 +4227,8 @@
         storageKeys: [],
         sourceSha256: "671751d12cc105f30ef65b79df8d786270f3aa364f142193f1418029229ca848",
         originalBodySha256: "a10d3eb45d991feeb59871a6985cbba7e99bf28f05f31950dc11bc62216758ee",
-        embeddedBodySha256: "a10d3eb45d991feeb59871a6985cbba7e99bf28f05f31950dc11bc62216758ee",
-        mergeChanges: [],
+        embeddedBodySha256: "55546e312696321c0884cefa14d7c30744cc5823f5bef703b80fe030b6bfa67d",
+        mergeChanges: ["החלפת סריקות DOM בעיצוב CSS"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -4238,23 +4248,12 @@
 (function () {
     'use strict';
 
-    function fix() {
-        document.querySelectorAll('.fa-ellipsis-v').forEach(el => {
-            el.style.fontFamily = '"Font Awesome 7 Free"';
-            el.style.fontWeight = '900';
-        });
-    }
-
-    // מיד כשהדף נטען
-    fix();
-
-    // כל פעם שנוסף תוכן חדש (הפופאפ)
-    new MutationObserver(fix).observe(document.documentElement, {
-        childList: true,
-        subtree: true
-    });
-
-    
+    GM_addStyle(`
+        .fa-ellipsis-v {
+            font-family: "Font Awesome 7 Free" !important;
+            font-weight: 900 !important;
+        }
+    `);
 })();
 /* SOURCE_END: מראה שלוש נקודות.txt */
         }
@@ -4872,7 +4871,7 @@
         id: "whatsapp-chat-style",
         name: "עיצוב צאט מתמחים.טופ",
         title: "עיצוב בועות בצ׳אט",
-        description: "מציג את השיחה בבועות בסגנון WhatsApp ומסדר את תצוגת ההודעות הקוליות. להקלטה יש להפעיל גם את ״הודעות קוליות בצ׳אט״.",
+        description: "מציג את השיחה בבועות בסגנון WhatsApp ומסדר את תצוגת ההודעות הקוליות. לחיצה כפולה מסמנת מילה. לציטוט הודעה שלמה מחזיקים Alt ולוחצים פעמיים. להקלטה יש להפעיל גם את ״הודעות קוליות בצ׳אט״.",
         category: "צ'אט",
         originalFile: "עיצוב צאט מתמחים.טופ.txt",
         version: "1.3",
@@ -4885,8 +4884,8 @@
         storageKeys: [],
         sourceSha256: "591af390ff49d4ed04634e8118fc011915065524bea44504af980fa86e8146d4",
         originalBodySha256: "4e7fb43aa1faf98b2052dd52b0ca5e5d221a2ac9d99aa27c86f2e36f4ab742f6",
-        embeddedBodySha256: "4e7fb43aa1faf98b2052dd52b0ca5e5d221a2ac9d99aa27c86f2e36f4ab742f6",
-        mergeChanges: [],
+        embeddedBodySha256: "e7e573fbe3916f83800c782107202d48d934270851ed8da9b38019cd290bd8f2",
+        mergeChanges: ["ציטוט מפורש עם Alt ולחיצה כפולה","החלת רקע בצ׳אט בלבד"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -4913,7 +4912,7 @@
          * רקע הצ'אט בצבע חום־בז' עם תבנית.
          * מתאים לחלונית הקטנה ולעמוד הצ'אטים המלא.
          */
-        .modal-content,
+        .modal-content:has([component="chat/input"], [component="chat/message"], .chat-input),
         [component="chat/main-wrapper"] {
             background-color: #efeae2 !important;
             background-image: url("https://raw.githubusercontent.com/Tzadikvtovlo/New-style-for-chat-in-mitmachim.top/refs/heads/main/background.png") !important;
@@ -5076,19 +5075,14 @@
     document.head.appendChild(style);
 
     /*
-     * לחיצה כפולה על הודעה מוסיפה אותה כציטוט
+     * Alt ולחיצה כפולה על הודעה מוסיפים אותה כציטוט
      * לתיבת הכתיבה.
      */
     $(document).on(
         'dblclick',
         '[component="chat/message"], [component="chat/message/body"], .chat-message',
         function (event) {
-            event.preventDefault();
-            event.stopPropagation();
-
-            if (window.getSelection) {
-                window.getSelection().removeAllRanges();
-            }
+            if (!event.altKey || event.target.closest('a, button, input, textarea, audio, video')) return;
 
             const bodyEl = this.querySelector('[component="chat/message/body"]') || this;
             const messageText = (bodyEl.innerText || bodyEl.textContent || '').trim();
@@ -5098,16 +5092,21 @@
             }
 
             const lines = messageText.split('\n');
-            const input = document.querySelector('[component="chat/input"]') || document.querySelector('.chat-input textarea');
+            const chat = this.closest('[component="chat/main-wrapper"], .modal-content, .chat-window') || document;
+            const input = chat.querySelector('textarea[component="chat/input"], .chat-input textarea');
 
             if (!input) {
                 return;
             }
 
+            event.preventDefault();
+            event.stopPropagation();
+            window.getSelection()?.removeAllRanges();
+
             const quoteBlock = `>${lines.join('\n>')}\n\n`;
 
             if (!input.value.includes(quoteBlock)) {
-                input.value += quoteBlock;
+                input.value += (input.value && !input.value.endsWith('\n') ? '\n' : '') + quoteBlock;
                 input.dispatchEvent(new Event('input', { bubbles: true }));
                 input.dispatchEvent(new Event('change', { bubbles: true }));
             }
@@ -5844,8 +5843,8 @@
         storageKeys: [],
         sourceSha256: "5db2a5dde7555fb8d45ea8bc9890384d9764bc74daab2dbb30decd1046ca42bc",
         originalBodySha256: "cf046544278e678a44e54647cc1ef7c4e79c4ff11abee6793adc754faaa947de",
-        embeddedBodySha256: "cf046544278e678a44e54647cc1ef7c4e79c4ff11abee6793adc754faaa947de",
-        mergeChanges: [],
+        embeddedBodySha256: "783363d89e1eff7dbf8a347eab4de7d9f871c83def6a3e6e45a49e5fd89b961b",
+        mergeChanges: ["ציטוט הבחירה הנוכחית וסריקה בהוספת תיבות בלבד"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -5948,7 +5947,8 @@
 
     // ─── Floating quote button ───────────────────────────────────────────────
 
-    function addQuoteButtonToSelection() {
+    function addQuoteButtonToSelection(event) {
+        if (event.target.closest?.('#floating-quote-btn')) return;
         const selection  = window.getSelection();
         const selectedText = selection.toString().trim();
 
@@ -5966,7 +5966,9 @@
         }
 
         const range = selection.getRangeAt(0);
-        const selectedElement = range.commonAncestorContainer.parentElement;
+        const container = range.commonAncestorContainer;
+        const selectedElement = container instanceof Element ? container : container.parentElement;
+        if (!selectedElement) return;
 
         if (selectedElement.closest('textarea') || selectedElement.closest('.chat-input')) {
             const existingBtn = document.getElementById('floating-quote-btn');
@@ -5978,6 +5980,8 @@
         if (!quoteBtn) {
             quoteBtn = document.createElement('button');
             quoteBtn.id = 'floating-quote-btn';
+            quoteBtn.type = 'button';
+            quoteBtn.addEventListener('mousedown', event => event.preventDefault());
             quoteBtn.innerHTML = '<i class="fa fa-quote-left"></i> ציטוט';
             quoteBtn.style.cssText = `
                 position: fixed;
@@ -5997,23 +6001,25 @@
             quoteBtn.addEventListener('mouseover', () => { quoteBtn.style.background = '#0056b3'; });
             quoteBtn.addEventListener('mouseout',  () => { quoteBtn.style.background = '#007bff'; });
 
-            quoteBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                const textarea = document.querySelector('textarea[component="chat/input"]');
-                if (textarea) {
-                    const currentValue = textarea.value;
-                    const lines = selectedText.split('\n');
-                    const quotedText = lines.map(line => '> ' + line).join('\n');
-                    textarea.value = currentValue + (currentValue ? '\n' : '') + quotedText;
-                    textarea.focus();
-                    textarea.dispatchEvent(new Event('input', { bubbles: true }));
-                    quoteBtn.remove();
-                    window.getSelection().removeAllRanges();
-                }
-            });
-
             document.body.appendChild(quoteBtn);
         }
+
+        const chat = selectedElement.closest('.modal-content, .chat-window, [component="chat/main-wrapper"]');
+        const textarea = chat ? chat.querySelector('textarea[component="chat/input"]') : chatTextarea;
+        if (!textarea) {
+            quoteBtn.remove();
+            return;
+        }
+        quoteBtn.onclick = event => {
+            event.preventDefault();
+            quoteBtn.remove();
+            if (!textarea.isConnected) return;
+            const quotedText = selectedText.split('\n').map(line => '> ' + line).join('\n');
+            textarea.value += (textarea.value ? '\n' : '') + quotedText;
+            textarea.focus();
+            textarea.dispatchEvent(new Event('input', { bubbles: true }));
+            window.getSelection().removeAllRanges();
+        };
 
         const rect = range.getBoundingClientRect();
         quoteBtn.style.top  = (rect.bottom + 10) + 'px';
@@ -6074,7 +6080,17 @@
     }
 
 
-    const observer = new MutationObserver(scanForTextareas);
+    const observer = new MutationObserver(records => {
+        for (const record of records) {
+            for (const node of record.addedNodes) {
+                if (!(node instanceof Element)) continue;
+                if (node.matches('textarea[component="chat/input"]') || node.querySelector('textarea[component="chat/input"]')) {
+                    scanForTextareas();
+                    return;
+                }
+            }
+        }
+    });
     observer.observe(document.body, { childList: true, subtree: true, attributes: false });
 
     console.log('🚀 NodeBB Chat Formatter v2.4 - מופעל!');
@@ -6101,8 +6117,8 @@
         storageKeys: [],
         sourceSha256: "0326e60f9a5bfa69f9071cda7c11d7623997dc48caac74a62f48ff6dd49c12ac",
         originalBodySha256: "5c9912646aec99c8e5b762a500c0067fb34dc46d0e9abd589f47b160c1ac03ab",
-        embeddedBodySha256: "5c9912646aec99c8e5b762a500c0067fb34dc46d0e9abd589f47b160c1ac03ab",
-        mergeChanges: [],
+        embeddedBodySha256: "c32906d60f00f3a08dc73343b79fd941416844cb5ea42fdb34a0a38751edb7cb",
+        mergeChanges: ["זיהוי מפרידי תאריך ברשימת הפוסטים"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -6796,78 +6812,14 @@
             return true;
         }
 
-        return false;
-                /*
-         * כותרות תאריך גדולות בין פוסטים.
-         * לדוגמה: ב׳ באב תשפ״ו עם נקודה ליד.
-         */
-        const separatorContainer = element.closest(
-            '.topic-posts > li,' +
-            '[component="post/container"],' +
-            '[component="topic/posts"] > *,' +
-            '.posts-list > *'
+        // Some NodeBB themes render a date as an unlabelled row between posts.
+        const row = element.closest('.topic-posts > li, [component="topic/posts"] > *, .posts-list > *');
+        return Boolean(
+            row &&
+            !row.matches('[component="post"], [data-pid]') &&
+            !row.querySelector('[component="post/content"], [itemprop="author"], [component="post/actions"], .post-content') &&
+            normalizeVisibleText(row.textContent).length < 60
         );
-
-        const text = normalizeVisibleText(element.textContent);
-
-        const looksLikeHebrewDateSeparator =
-            /^[•·]?\s*[א-ת][׳״']?\s+ב[א-ת]+\s+[א-ת״׳']+\s*[•·]?$/.test(text) ||
-            /^[•·]\s+/.test(text) ||
-            /\s+[•·]$/.test(text);
-
-        const isSmallStandaloneBlock =
-            element.children.length === 0 &&
-            text.length > 0 &&
-            text.length < 40 &&
-            element.getBoundingClientRect().height < 55;
-
-        const parentText =
-            normalizeVisibleText(
-                element.parentElement?.textContent
-            );
-
-        const parentLooksLikeSeparator =
-            parentText === text &&
-            element.parentElement?.children.length <= 3;
-
-        if (
-            looksLikeHebrewDateSeparator &&
-            (
-                isSmallStandaloneBlock ||
-                parentLooksLikeSeparator ||
-                separatorContainer
-            )
-        ) {
-            return true;
-        }
-
-        /*
-         * NodeBB יוצר לעיתים מפריד כתאריך בתוך LI ללא
-         * component קבוע. מזהים לפי מבנה: אין תוכן פוסט,
-         * אין כותב ואין כפתורי פעולות.
-         */
-        const possibleSeparator = element.closest(
-            'li, .topic-post, .posts-list-item, [data-index]'
-        );
-
-        if (
-            possibleSeparator &&
-            !possibleSeparator.querySelector('[component="post/content"]') &&
-            !possibleSeparator.querySelector('[itemprop="author"]') &&
-            !possibleSeparator.querySelector('[component="post/actions"]')
-        ) {
-            const separatorText =
-                normalizeVisibleText(
-                    possibleSeparator.textContent
-                );
-
-            if (
-                separatorText.length > 0 &&
-                separatorText.length < 60
-            ) {
-                return true;
-            }
-        }
     }
 
     function getExistingAddition(element) {
@@ -11476,8 +11428,8 @@
         storageKeys: [],
         sourceSha256: "36e2781fc83a8262ae0f59453406a28c2360d17de8d05f687bc81cf0c9a665bb",
         originalBodySha256: "4bd12ac7522fd45635c17a081cb962f814199787222c849f040180d4c009e4e0",
-        embeddedBodySha256: "9dda9cb41e53edf712a89025df643d91957d5631a6988d6cb8e326435267e9aa",
-        mergeChanges: ["הוחרגו חלונות Keyword Alerts, Reading List ו־Private User Notes מזיהוי Enter של עריכת צ׳אט."],
+        embeddedBodySha256: "c48c57be260477551f5b4c3cf47f9315c0898c88bbbb20132a353cf83abef346",
+        mergeChanges: ["הוחרגו חלונות Keyword Alerts, Reading List ו־Private User Notes מזיהוי Enter של עריכת צ׳אט.","שמירת Enter להשלמה אוטומטית"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -11874,6 +11826,8 @@
         if (!context) {
             return;
         }
+
+        if (chatSuggestionsOpen(field)) return;
 
         event.preventDefault();
         event.stopPropagation();
@@ -20107,8 +20061,8 @@
         storageKeys: [],
         sourceSha256: "09c84f8f08139f1d529c8c2c60a070fffb27abbbea2ecf13ea182ea92ed6cd43",
         originalBodySha256: "120a4972afd6c9f65204d61bcea9c717edd3cfe4a1d59c6e8a74248017c7b40d",
-        embeddedBodySha256: "ba2351dd156fdada63f5d21c87f73043407c228c806870eac2d4025edf265061",
-        mergeChanges: ["סינון מילוי אוטומטי ואיפוס החיפוש במעבר עמוד"],
+        embeddedBodySha256: "59ba8f64c93a0c13da1e4afc32080679a792e60a6fd8950ddd5586a613bf082e",
+        mergeChanges: ["סינון מילוי אוטומטי ואיפוס החיפוש במעבר עמוד","הפחתת סריקות רקע"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -21746,12 +21700,10 @@
          * אין כאן חישובי מיקום בזמן גלילה.
          */
         setInterval(() => {
-            checkForTopicChange();
-
-            if (
-                isTopicPage() &&
-                !document.getElementById(CONFIG.rootId)
-            ) {
+            if (document.hidden) return;
+            if (getSearchPage() !== currentSearchPage) {
+                checkForTopicChange();
+            } else if (currentSearchPage && !document.getElementById(CONFIG.rootId)) {
                 injectSearchBar();
             }
         }, 1800);
@@ -23421,8 +23373,8 @@
         storageKeys: ["mitmachim_voice_chat_enabled_v5"],
         sourceSha256: "2f72eb640c76e6ae8b7ca071ae556e28a83e5033c180fda581e330bb9a2c87c7",
         originalBodySha256: "1cffab4a57740de201b41b730bb711eedb4fd3a41b108fcfa01cc4e951dd5191",
-        embeddedBodySha256: "1cffab4a57740de201b41b730bb711eedb4fd3a41b108fcfa01cc4e951dd5191",
-        mergeChanges: [],
+        embeddedBodySha256: "5b526bf5d4585d6e519f6d0db5da873cbb1c30ed30d442f721093877139164bb",
+        mergeChanges: ["נגן להקלטות הסקריפט בלבד"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -25367,10 +25319,14 @@
         return [...textareas];
     }
 
-    function isAudioUrl(url) {
-        return /\.(wav|mp3|webm|ogg|oga|m4a|opus)(?:[?#].*)?$/i.test(
-            String(url || '')
-        );
+    function isVoiceRecording(url) {
+        // NodeBB may prepend an upload timestamp to makeWavFilename().
+        try {
+            const path = new URL(url, location.href).pathname;
+            return /\/(?:\d+-)?voice-message-\d{8}-\d{6}\.wav$/i.test(path);
+        } catch {
+            return false;
+        }
     }
 
     function enhanceAudioLinks(root = document) {
@@ -25384,7 +25340,7 @@
         root.querySelectorAll('a[href]').forEach(link => {
             if (
                 link.dataset.mtVoiceEnhanced === '1' ||
-                !isAudioUrl(link.href)
+                !isVoiceRecording(link.href)
             ) {
                 return;
             }
@@ -29399,8 +29355,8 @@
         storageKeys: ["mitmachim_peer_detection_enabled_v1"],
         sourceSha256: "",
         originalBodySha256: "",
-        embeddedBodySha256: "",
-        mergeChanges: [],
+        embeddedBodySha256: "0c52276efc6bfbcdeaa2ad5d601ad193a1f4e15004254a78a689151d33f24d19",
+        mergeChanges: ["החרגת השלמות ואימוג׳ים","שמירת טבלאות Markdown"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -29457,28 +29413,27 @@
 
     const detectedUids = new Set();
 
-    function attachFingerprintListeners() {
-        document.addEventListener('submit', function (event) {
-            const form = event.target;
-            if (!(form instanceof HTMLElement)) return;
+    function markTextarea(textarea) {
+        const text = textarea.value;
+        if (!text.trim() || text.includes(CONFIG.fingerprint)) return;
+        if (/^ {0,3}\|(?!\|).*\|\s*$/m.test(text)) return;
+        // Keep a trailing emoji, mention or link intact for NodeBB's parser.
+        if (/(?:[:：][^\s:]+:|@\S+|https?:\/\/\S+)\s*$/iu.test(text)) return;
+        textarea.value = text + CONFIG.fingerprint;
+    }
 
-            const textareas = form.querySelectorAll('textarea');
-            textareas.forEach(textarea => {
-                if (textarea.value && !textarea.value.includes(CONFIG.fingerprint)) {
-                    textarea.value = textarea.value + CONFIG.fingerprint;
-                }
-            });
+    function attachFingerprintListeners() {
+        document.addEventListener('submit', event => {
+            if (event.target instanceof HTMLFormElement) {
+                event.target.querySelectorAll('textarea.write, textarea[component="composer/input"], textarea[component="chat/input"], .chat-input textarea').forEach(markTextarea);
+            }
         }, true);
 
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Enter' && !event.shiftKey) {
-                const textarea = event.target;
-                if (textarea instanceof HTMLTextAreaElement && textarea.matches('[component="chat/input"], .chat-input textarea')) {
-                    if (textarea.value && !textarea.value.includes(CONFIG.fingerprint)) {
-                        textarea.value = textarea.value + CONFIG.fingerprint;
-                    }
-                }
-            }
+        document.addEventListener('keydown', event => {
+            const field = event.target;
+            if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.defaultPrevented) return;
+            if (!(field instanceof HTMLTextAreaElement) || !field.matches('[component="chat/input"], .chat-input textarea')) return;
+            if (!chatSuggestionsOpen(field)) markTextarea(field);
         }, true);
     }
 
@@ -29598,8 +29553,8 @@
         storageKeys: ["mitmachim_last_post_preview_enabled_v1"],
         sourceSha256: "",
         originalBodySha256: "",
-        embeddedBodySha256: "",
-        mergeChanges: [],
+        embeddedBodySha256: "64cbd30926e099358899da8a63f76a542a97f2f70707fa6dba4758ac2f94f9a3",
+        mergeChanges: ["מיקום וסגירה של התצוגה המקדימה"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -29630,13 +29585,14 @@
         popoverEl = document.createElement('div');
         popoverEl.className = 'mt-last-post-popover';
         popoverEl.style.cssText = `
-            position: absolute;
+            position: fixed;
             z-index: 99999;
+            box-sizing: border-box;
             width: min(360px, 90vw);
             padding: 12px 14px;
-            background: #ffffff;
-            color: #1e293b;
-            border: 1px solid #cbd5e1;
+            background: var(--bs-body-bg, #ffffff);
+            color: var(--bs-body-color, #1e293b);
+            border: 1px solid var(--bs-border-color, #cbd5e1);
             border-radius: 12px;
             box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2);
             font-size: 13px;
@@ -29649,40 +29605,52 @@
         return popoverEl;
     }
 
-    function showPopover(anchor, text, author) {
+    const teaserSelector = '[component="topic/teaser"], .teaser, [component="category/posts"] a, a[href*="/post/"]';
+
+    function showPopover(anchor, text) {
         const pop = createPopover();
-        pop.innerHTML = `
-            <div style="font-weight: 700; color: #0f172a; margin-bottom: 4px; display: flex; justify-content: space-between;">
-                <span>תצוגה מקדימה לפוסט האחרון</span>
-                ${author ? `<span style="color:#0d6efd; font-weight: 600;">${author}</span>` : ''}
-            </div>
-            <div style="color: #475569; line-height: 1.45; max-height: 120px; overflow: hidden;">${text}</div>
-        `;
+        const title = document.createElement('strong');
+        title.textContent = 'תצוגה מקדימה לפוסט האחרון';
+        const body = document.createElement('div');
+        body.style.cssText = 'margin-top:5px;max-height:120px;overflow:hidden;overflow-wrap:anywhere;';
+        body.textContent = text;
+        pop.replaceChildren(title, body);
 
         const rect = anchor.getBoundingClientRect();
         pop.style.display = 'block';
-        pop.style.top = (window.scrollY + rect.bottom + 8) + 'px';
-        pop.style.left = Math.max(10, window.scrollX + rect.left) + 'px';
+        const left = Math.max(8, Math.min(rect.left, document.documentElement.clientWidth - pop.offsetWidth - 8));
+        const top = rect.bottom + 8 + pop.offsetHeight <= window.innerHeight
+            ? rect.bottom + 8
+            : Math.max(8, rect.top - pop.offsetHeight - 8);
+        pop.style.top = top + 'px';
+        pop.style.left = left + 'px';
     }
 
     function hidePopover() {
-        if (popoverEl) popoverEl.style.display = 'none';
+        if (popoverEl && popoverEl.style.display !== 'none') popoverEl.style.display = 'none';
     }
 
-    document.addEventListener('mouseover', function (event) {
-        const target = event.target?.closest?.('[component="topic/teaser"], .teaser, a[href*="/post/"], [component="category/posts"] a');
-        if (!target) return;
-
-        const previewText = target.textContent?.trim() || '';
-        if (previewText.length > 5) {
-            showPopover(target, previewText, '');
+    document.addEventListener('mouseover', event => {
+        const target = event.target?.closest?.(teaserSelector);
+        const text = target?.textContent?.trim();
+        if (!text || text.length <= 5) {
+            hidePopover();
+        } else if (!target.contains(event.relatedTarget)) {
+            showPopover(target, text);
         }
     });
-
-    document.addEventListener('mouseout', function (event) {
-        if (event.target?.closest?.('[component="topic/teaser"], .teaser, a[href*="/post/"], [component="category/posts"] a')) {
-            hidePopover();
-        }
+    document.addEventListener('mouseout', event => {
+        const target = event.target?.closest?.(teaserSelector);
+        if (target && !target.contains(event.relatedTarget)) hidePopover();
+    });
+    window.addEventListener('scroll', hidePopover, true);
+    window.addEventListener('blur', hidePopover);
+    window.addEventListener('popstate', hidePopover);
+    window.addEventListener('action:ajaxify.end', hidePopover);
+    document.addEventListener('ajaxify.end', hidePopover);
+    document.addEventListener('click', hidePopover, true);
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') hidePopover();
     });
 })();
 /* SOURCE_END: תצוגה מקדימה פוסט אחרון.txt */
@@ -29693,7 +29661,7 @@
         id: "profile-last-seen",
         name: "מתמחים טופ - זמן חיבור אחרון בפרופיל",
         title: "זמן חיבור אחרון",
-        description: "מציג בכרטיס המשתמש ובחלונית הפרופיל מתי המשתמש נראה לאחרונה, כאשר המידע זמין בפורום.",
+        description: "מציג בכרטיס המשתמש ובחלונית הפרופיל מתי המשתמש נראה לאחרונה, כאשר המידע זמין בפורום. בפרופיל יוצג גם חיווי הרחקה אם הפורום מדווח עליה.",
         category: "ממשק ותצוגה",
         originalFile: "זמן חיבור אחרון בפרופיל.txt",
         version: "1.0.0",
@@ -29706,8 +29674,8 @@
         storageKeys: ["mitmachim_profile_last_seen_enabled_v1"],
         sourceSha256: "",
         originalBodySha256: "",
-        embeddedBodySha256: "",
-        mergeChanges: [],
+        embeddedBodySha256: "6d21da3f074158a59229b0c35df1027e1fd38109c5409435e4e5986d633c0458",
+        mergeChanges: ["רענון חיבור אחרון וחיווי הרחקה בפרופיל"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -29751,17 +29719,18 @@
     }
 
     async function fetchLastSeen(uid, userslug) {
-        const cacheKey = uid || userslug;
-        if (cache.has(cacheKey)) return cache.get(cacheKey);
+        const cacheKey = uid ? 'uid:' + uid : 'slug:' + userslug;
+        const cached = cache.get(cacheKey);
+        if (cached && Date.now() - cached.fetched < 60000) return formatTimeAgo(cached.timestamp);
 
         try {
             const url = uid ? `${location.origin}/api/user/uid/${uid}` : `${location.origin}/api/user/${userslug}`;
             const res = await fetch(url);
             if (!res.ok) return null;
             const data = await res.json();
-            const timeStr = formatTimeAgo(data.lastonlineISO || data.lastonline);
-            cache.set(cacheKey, timeStr);
-            return timeStr;
+            const timestamp = data.lastonlineISO || data.lastonline;
+            cache.set(cacheKey, { timestamp, fetched: Date.now() });
+            return formatTimeAgo(timestamp);
         } catch (_) {
             return null;
         }
@@ -29769,8 +29738,6 @@
 
     async function enhanceUserPopover(popover) {
         if (popover.hasAttribute('data-mt-lastseen-processed')) return;
-        popover.setAttribute('data-mt-lastseen-processed', 'true');
-
         let uid = popover.getAttribute('data-uid');
         let userslug = '';
 
@@ -29788,25 +29755,57 @@
         const targetContainer = popover.querySelector('.user-card-body, .popover-body, .profile-card, .status, [component="user/card"]') || popover;
         if (targetContainer.querySelector('.mt-popover-lastseen')) return;
 
+        popover.setAttribute('data-mt-lastseen-processed', 'true');
         const lastSeenText = await fetchLastSeen(uid, userslug);
         if (!lastSeenText) return;
 
         const el = document.createElement('div');
         el.className = 'mt-popover-lastseen';
-        el.style.cssText = 'font-size:0.8rem; color:#64748b; margin-top:6px; padding-top:6px; border-top:1px dashed #e2e8f0; direction:rtl; text-align:start;';
-        el.innerHTML = `🕒 נראה לאחרונה: <span style="font-weight:600; color:#0f172a;">${lastSeenText}</span>`;
+        el.style.cssText = 'font-size:0.8rem; color:var(--bs-secondary-color, inherit); margin-top:6px; padding-top:6px; border-top:1px dashed var(--bs-border-color, #e2e8f0); direction:rtl; text-align:start;';
+        el.innerHTML = `🕒 נראה לאחרונה: <span style="font-weight:600; color:var(--bs-body-color, inherit);">${lastSeenText}</span>`;
 
         targetContainer.appendChild(el);
     }
 
+    function updateProfileBan() {
+        const data = window.ajaxify?.data;
+        const badge = document.getElementById('mt-profile-banned');
+        const slug = location.pathname.match(/\/user\/([^/]+)/)?.[1];
+        const banned = [true, 1, '1'].includes(data?.banned);
+        const profile = slug && data?.userslug && (slug === data.userslug || slug === encodeURIComponent(data.userslug));
+        const heading = profile && banned && document.querySelector(
+            '[component="account/username"], .account h1, .account .fullname, .account-header h1, [component="account/header"] h2, [component="account/profile"] h1'
+        );
+        if (!heading || heading.querySelector('.banned, [component="user/banned"]')) {
+            badge?.remove();
+            return;
+        }
+        if (heading.contains(badge)) return;
+        badge?.remove();
+        const label = document.createElement('span');
+        label.id = 'mt-profile-banned';
+        label.className = 'badge text-bg-danger ms-2';
+        label.textContent = 'משתמש מורחק';
+        heading.appendChild(label);
+    }
+
     function scanPopovers() {
-        const popovers = document.querySelectorAll('[component="user/card"], .user-card, .popover');
+        updateProfileBan();
+        const popovers = document.querySelectorAll(':is([component="user/card"], .user-card, .popover):not([data-mt-lastseen-processed])');
         popovers.forEach(enhanceUserPopover);
     }
 
     scanPopovers();
 
-    const observer = new MutationObserver(scanPopovers);
+    window.addEventListener('action:ajaxify.end', scanPopovers);
+    const observer = new MutationObserver(records => {
+        for (const record of records) {
+            if (Array.from(record.addedNodes).some(node => node.nodeType === Node.ELEMENT_NODE)) {
+                scanPopovers();
+                break;
+            }
+        }
+    });
     observer.observe(document.body || document.documentElement, { childList: true, subtree: true });
 })();
 /* SOURCE_END: זמן חיבור אחרון בפרופיל.txt */
@@ -30176,7 +30175,7 @@ scan();
     }
     ];
 
-    const UNIFIED_VERSION = '2.3.0';
+    const UNIFIED_VERSION = '2.3.1';
     const MANAGER_STATE_KEY = 'nodebb-unified:manager-state:v1';
     const AUTOMATIC_BACKUP_KEY = 'nodebb-unified:automatic-backup:v1';
     const PANEL_HOST_ID = 'nodebb-unified-manager-host-v1';
@@ -30223,6 +30222,15 @@ scan();
         '__proto__',
         'prototype',
         'constructor'
+    ]);
+    // A backup must never transfer consent to edit old posts or replace this browser's scan state.
+    const LOCAL_PRESENCE_KEYS = new Set([
+        'nbbu_presence_cache_v2', 'nbbu_presence_cache_v1', 'nbbu_presence_meta_v1',
+        'nbbu_cleanup_choice_v1', 'nbbu_cleanup_done_v1', 'nbbu_cleanup_page_v1'
+    ]);
+    const PRESENCE_FLAGS = new Set([
+        'nbbu_presence_enabled_v1', 'nbbu_presence_users_filter',
+        'nbbu_presence_debug', 'nbbu_presence_strict_latest'
     ]);
     const KNOWN_GM_KEYS = new Set([
         MANAGER_STATE_KEY,
@@ -31654,6 +31662,8 @@ scan();
         const style = document.createElement('style');
         style.id = SIDEBAR_STYLE_ID;
         style.textContent = `
+            .moishy-native-shortcut-item-v41[data-nbbu-duplicate] { display: none !important; }
+
             #${SIDEBAR_BOTTOM_ID} {
                 flex: 0 0 auto !important;
                 width: 100% !important;
@@ -31988,6 +31998,20 @@ scan();
             items.forEach(item => item.remove());
             window.setTimeout(scheduleSidebarEnhancements, 120);
             return;
+        }
+
+        // Keep all four items mounted so the shortcut installer doesn't recreate them.
+        const nativePaths = new Set();
+        for (const sidebar of getSidebarElements()) {
+            for (const link of sidebar.querySelectorAll('a[href]:not(.moishy-native-shortcut-link-v41)')) {
+                if (link.origin !== location.origin || !link.getClientRects().length) continue;
+                nativePaths.add(link.pathname.replace(/\/$/, ''));
+            }
+        }
+        for (const { item, identity } of records) {
+            if (identity !== 'random') {
+                item.toggleAttribute('data-nbbu-duplicate', nativePaths.has('/' + identity));
+            }
         }
 
         const randomItem = records.find(record => record.identity === 'random')?.item;
@@ -32782,7 +32806,7 @@ scan();
         const gmValues = Object.create(null);
 
         for (const key of GM_listValues()) {
-            if (key !== AUTOMATIC_BACKUP_KEY) {
+            if (key !== AUTOMATIC_BACKUP_KEY && !LOCAL_PRESENCE_KEYS.has(key)) {
                 gmValues[key] = GM_getValue(key, null);
             }
         }
@@ -33252,7 +33276,7 @@ scan();
     }
 
     function logicalKnownGmKey(storageKey) {
-        if (KNOWN_GM_KEYS.has(storageKey)) {
+        if (KNOWN_GM_KEYS.has(storageKey) || PRESENCE_FLAGS.has(storageKey)) {
             return storageKey;
         }
 
@@ -33269,6 +33293,8 @@ scan();
         const parsed = parseStoredJson(rawValue);
         let value = parsed.value;
         let schemaIsValid = true;
+
+        if (PRESENCE_FLAGS.has(key)) return typeof rawValue === 'boolean';
 
         if (key === 'nodebb_dashboard_sites_v03') {
             schemaIsValid =
@@ -33480,6 +33506,10 @@ scan();
 
                 try {
                     const payload = JSON.parse(await file.text());
+                    // Older exports included transient keys that failed the GM allowlist.
+                    if (isPlainRecord(payload?.gmValues)) {
+                        for (const key of LOCAL_PRESENCE_KEYS) delete payload.gmValues[key];
+                    }
 
                     if (!validateImportPayload(payload)) {
                         throw new Error('מבנה הקובץ אינו תקין או שהוא מכיל מפתחות חסומים');
@@ -33540,6 +33570,7 @@ scan();
             for (const key of GM_listValues()) {
                 if (
                     key !== AUTOMATIC_BACKUP_KEY &&
+                    !LOCAL_PRESENCE_KEYS.has(key) &&
                     !Object.prototype.hasOwnProperty.call(payload.gmValues, key)
                 ) {
                     GM_deleteValue(key);
@@ -33630,7 +33661,7 @@ scan();
     let usersFilterOn = GM_getValue(USERS_FILTER_KEY, false);
 
     // לוגים לאבחון (ניתן לכבות: GM_setValue('nbbu_presence_debug', false))
-    const DEBUG = GM_getValue('nbbu_presence_debug', true);
+    const DEBUG = GM_getValue('nbbu_presence_debug', false);
     const log = (...a) => { if (DEBUG) console.log('%c[NBBU presence]', 'color:#8b5cf6;font-weight:700', ...a); };
 
     /* ---------- קידוד/פענוח הסימן ---------- */
@@ -33669,7 +33700,7 @@ scan();
     // ההודעה, הדגשות, כותרות) ולא נבלע לתוך URL. אם אין מקום בטוח (הודעה שהיא רק קישור) -
     // לא מסמנים בכלל (עדיף בלי חיווי מאשר לשבור קישור). גם מנקה TAG ישן.
     // טווחים "לא בטוחים": URL, www, קישור-מרקדאון [..](..), מוזכר @.., האשטאג #..
-    const UNSAFE_RE = /(https?:\/\/\S+|www\.\S+|\[[^\]]*\]\([^)]*\)|[@#][^\s@#]+)/gi;
+    const UNSAFE_RE = /(^ {0,3}\|(?!\|)[^\n]*\|[ \t]*$|https?:\/\/\S+|www\.\S+|\[[^\]]*\]\([^)]*\)|[@#][^\s@#]+|:[^\s:]+:)/gim;
     const RUN_RE = /[\p{L}\p{N}]+/gu;
     function insertMarkerInto(str) {
         if (typeof str !== 'string' || !str) return str;
@@ -33807,7 +33838,7 @@ scan();
     // רושם נוכחות רק כשיש מסקנה: סימן => משתמש; אין סימן אך היה יכול לשאת => לא-משתמש;
     // רק-קישור (לא יכול לשאת סימן) => לא מכריעים, כדי שפוסט/הודעה אחרונים שהם קישור לא ישברו.
     function recordFrom(uid, key, el) {
-        if (!uid || uid === '0') return;
+        if (!uid || uid === '0' || (!STRICT_LATEST && cache[uid]?.isUser)) return;
         const { marked, linkOnly } = analyzeContent(el);
         if (marked) recordPresence(uid, key, true);
         else if (!linkOnly) recordPresence(uid, key, false);
@@ -34451,6 +34482,7 @@ scan();
             badgeUsersCards();
             ensureButton();
             ensurePanelSettings();
+            if (!DEBUG) return;
             const vc = verifiedCount();
             if (vc !== lastVerifiedCount) {
                 lastVerifiedCount = vc;
