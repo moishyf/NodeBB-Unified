@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NodeBB Unified – אוסף הכלים המאוחד
 // @namespace    https://mitmachim.top/nodebb-unified/
-// @version      2.3.3
+// @version      2.3.4
 // @description  מאחד את סקריפטי NodeBB המקוריים במודולים מבודדים עם פאנל ניהול מרכזי, גיבוי ואבחון
 // @author       מחברי הסקריפטים המקוריים
 // @updateURL    https://raw.githubusercontent.com/moishyf/NodeBB-Unified/main/NodeBB-Unified.user.js
@@ -29632,8 +29632,8 @@
         storageKeys: ["mitmachim_profile_last_seen_enabled_v1"],
         sourceSha256: "",
         originalBodySha256: "",
-        embeddedBodySha256: "56a21005510a1ac7eaa3596b3048cd65ed891fae2341ff3eb822348a1e7943b1",
-        mergeChanges: ["רענון חיבור אחרון וחיווי הרחקה בפרופיל", "סגירה עם Esc גם ממיקוד בתפריט סגור, שחרור כרטיס ידני, איחוד בקשות וסריקה ממוקדת"],
+        embeddedBodySha256: "24a7cb2c0466df5634329ab92fdc16ce1cb73e82ef1719951a6405abf12e4cbf",
+        mergeChanges: ["רענון חיבור אחרון וחיווי הרחקה בפרופיל", "סגירה עם Esc גם ממיקוד בתפריט סגור, איפוס הכרטיס דרך פעולת הסגירה של הפורום, איחוד בקשות וסריקה ממוקדת"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -29762,7 +29762,7 @@
         heading.appendChild(label);
     }
 
-    // Let Bootstrap clean up its own trigger state and aria-describedby.
+    // Prefer the forum card lifecycle over hiding only its Bootstrap view.
     function dismissUserCard(event) {
         if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing ||
             event.target.closest?.('input, textarea, select, [contenteditable="true"]') ||
@@ -29772,24 +29772,27 @@
             if (!card.querySelector('a[href*="/user/"]')) continue;
             const trigger = document.querySelector('[aria-describedby~="' + CSS.escape(card.id) + '"]');
             if (!trigger) continue;
-            const Popover = window.bootstrap?.Popover || window.jQuery?.fn?.popover?.Constructor;
-            const instance = Popover?.getInstance?.(trigger) || window.jQuery?.(trigger).data('bs.popover');
+            // The forum stores the active anchor outside Bootstrap. Only its
+            // namespaced close handler clears that reference for the next hover.
+            // triggerHandler neither bubbles nor performs a native click.
+            const jq = window.jQuery || window.$;
+            if (card.querySelector('.profile-card') && jq?.fn?.triggerHandler) {
+                jq(document.documentElement).triggerHandler('click.card');
+                if (!card.isConnected || !card.classList.contains('show')) return;
+            }
+
+            const Popover = window.bootstrap?.Popover || jq?.fn?.popover?.Constructor;
+            const instance = Popover?.getInstance?.(trigger) || (jq?.fn?.jquery && jq(trigger).data('bs.popover'));
             if (instance) {
-                // A manual card is created on hover. Release it once hidden so
-                // the next hover can create a fresh instance on the same avatar.
-                if (instance._config?.trigger === 'manual' && Popover?.getInstance) {
-                    trigger.addEventListener('hidden.bs.popover', () => {
-                        if (Popover.getInstance(trigger) === instance) instance.dispose();
-                    }, { once: true });
-                }
                 instance.hide();
-                break;
+                return;
             }
         }
     }
 
-    // Bootstrap can consume Escape on a closed dropdown before it bubbles.
-    document.addEventListener('keydown', dismissUserCard, true);
+    // Bootstrap handles dropdown keys during document capture, even when the
+    // focused menu is closed. Check earlier without consuming the key.
+    window.addEventListener('keydown', dismissUserCard, true);
 
     const cardSelector = '[component="user/card"], .user-card, .popover';
     function scanPopovers() {
@@ -30234,7 +30237,7 @@ scan();
     }
     ];
 
-    const UNIFIED_VERSION = '2.3.3';
+    const UNIFIED_VERSION = '2.3.4';
     const MANAGER_STATE_KEY = 'nodebb-unified:manager-state:v1';
     const AUTOMATIC_BACKUP_KEY = 'nodebb-unified:automatic-backup:v1';
     const PANEL_HOST_ID = 'nodebb-unified-manager-host-v1';
