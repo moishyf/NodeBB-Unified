@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         מתמחים טופ | מעקב פיתוח
 // @namespace    prozi.mitmachim.roadmap
-// @version      1.1.1
+// @version      1.1.2
 // @homepageURL  https://github.com/moishyf/NodeBB-Unified/tree/main/Mitmachim-Roadmap
 // @downloadURL  https://raw.githubusercontent.com/moishyf/NodeBB-Unified/main/Mitmachim-Roadmap/Mitmachim-Roadmap.user.js
 // @updateURL    https://raw.githubusercontent.com/moishyf/NodeBB-Unified/main/Mitmachim-Roadmap/Mitmachim-Roadmap.user.js
@@ -101,9 +101,56 @@ const css=`
 // Both installations share the DOM even in separate userscript sandboxes.
 // Standalone 1.1.0 has no marker but installs its stylesheet before scanning.
 const page = document.documentElement;
+const previewSelector='[component="post/parent/content"]';
+function protectSearch(query){
+  query.autocomplete='off';
+  query.setAttribute('data-1p-ignore','true');
+  query.setAttribute('data-lpignore','true');
+  let typed='';
+  function restore(){
+    if(query.value===typed) return;
+    query.value=typed;
+    query.oninput?.();
+  }
+  query.addEventListener('input',()=>{
+    if(document.activeElement===query && !query.matches(':autofill')) typed=query.value;
+    else query.value=typed;
+  },true);
+  query.addEventListener('focus',restore);
+  query.addEventListener('change',restore);
+  if(query.value) restore();
+}
+
+// Older standalone versions can win the startup race and own all table controls.
+function guardLegacyBars(){
+  const selector='.mtr-read > input[type="search"]';
+  function guard(query){
+    const bar=query.parentElement;
+    if(bar.closest(previewSelector)){
+      const table=bar.nextElementSibling;
+      if(table?.matches('table.mtr-table')){
+        for(const row of table.querySelectorAll('tbody tr')) row.hidden=false;
+        bar.remove();
+      }
+    }else if(!query.hasAttribute('autocomplete')) protectSearch(query);
+  }
+  document.querySelectorAll(selector).forEach(guard);
+  new MutationObserver(records=>{
+    for(const record of records) for(const n of record.addedNodes){
+      if(n.nodeType!==1 || !n.isConnected) continue;
+      if(n.matches(selector)) guard(n);
+      else n.querySelectorAll(selector).forEach(guard);
+    }
+  }).observe(document.body,{childList:true,subtree:true});
+}
+if(page.hasAttribute('data-mtr-search-guard')) return;
+page.setAttribute('data-mtr-search-guard','1');
 if (page.hasAttribute('data-mtr-active') || Array.from(document.head.querySelectorAll('style')).some(
   style => style.textContent.includes('.mtr-launch') && style.textContent.includes('.mtr-read')
-)) return;
+)){
+  guardLegacyBars();
+  return;
+}
 page.setAttribute('data-mtr-active', '1');
 document.head.append(node('style',css));
 const editorCSS=`
@@ -290,6 +337,7 @@ function openEditor(area){
   d.showModal();body.querySelector('input').focus();
 }
 function enhance(table){
+  if(table.closest(previewSelector)) return;
   const heads=Array.from(table.querySelectorAll('thead th'),e=>e.textContent.trim());
   if(heads[0]!==fields[0]||heads[1]!==fields[1]||!table.tBodies.length) return;
   const rows=Array.from(table.tBodies[0].rows);
@@ -306,6 +354,7 @@ function enhance(table){
     for(const r of rows) r.hidden=!!((filter.selectedIndex&&status(r)!==filter.value)||!r.textContent.toLowerCase().includes(query.value.trim().toLowerCase()));
     count.textContent=rows.filter(r=>!r.hidden).length+' מתוך '+rows.length;
   }
+  protectSearch(query);
   query.oninput=filter.onchange=apply;
   bar.append(node('strong','מעקב פיתוח'),query,filter,count);apply();table.before(bar);
 }

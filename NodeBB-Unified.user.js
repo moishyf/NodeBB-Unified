@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NodeBB Unified – אוסף הכלים המאוחד
 // @namespace    https://mitmachim.top/nodebb-unified/
-// @version      2.3.2
+// @version      2.3.3
 // @description  מאחד את סקריפטי NodeBB המקוריים במודולים מבודדים עם פאנל ניהול מרכזי, גיבוי ואבחון
 // @author       מחברי הסקריפטים המקוריים
 // @updateURL    https://raw.githubusercontent.com/moishyf/NodeBB-Unified/main/NodeBB-Unified.user.js
@@ -29632,8 +29632,8 @@
         storageKeys: ["mitmachim_profile_last_seen_enabled_v1"],
         sourceSha256: "",
         originalBodySha256: "",
-        embeddedBodySha256: "c697b97abf07f724cfba8f7dfe5c86e52925e8d80bd92cbd15d054522f30e090",
-        mergeChanges: ["רענון חיבור אחרון וחיווי הרחקה בפרופיל", "סגירה עם Esc, איחוד בקשות וסריקה ממוקדת"],
+        embeddedBodySha256: "56a21005510a1ac7eaa3596b3048cd65ed891fae2341ff3eb822348a1e7943b1",
+        mergeChanges: ["רענון חיבור אחרון וחיווי הרחקה בפרופיל", "סגירה עם Esc גם ממיקוד בתפריט סגור, שחרור כרטיס ידני, איחוד בקשות וסריקה ממוקדת"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -29763,7 +29763,7 @@
     }
 
     // Let Bootstrap clean up its own trigger state and aria-describedby.
-    document.addEventListener('keydown', event => {
+    function dismissUserCard(event) {
         if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing ||
             event.target.closest?.('input, textarea, select, [contenteditable="true"]') ||
             document.querySelector('.modal.show, .dropdown-menu.show, .offcanvas.show, dialog[open]')) return;
@@ -29775,11 +29775,21 @@
             const Popover = window.bootstrap?.Popover || window.jQuery?.fn?.popover?.Constructor;
             const instance = Popover?.getInstance?.(trigger) || window.jQuery?.(trigger).data('bs.popover');
             if (instance) {
+                // A manual card is created on hover. Release it once hidden so
+                // the next hover can create a fresh instance on the same avatar.
+                if (instance._config?.trigger === 'manual' && Popover?.getInstance) {
+                    trigger.addEventListener('hidden.bs.popover', () => {
+                        if (Popover.getInstance(trigger) === instance) instance.dispose();
+                    }, { once: true });
+                }
                 instance.hide();
                 break;
             }
         }
-    });
+    }
+
+    // Bootstrap can consume Escape on a closed dropdown before it bubbles.
+    document.addEventListener('keydown', dismissUserCard, true);
 
     const cardSelector = '[component="user/card"], .user-card, .popover';
     function scanPopovers() {
@@ -29818,7 +29828,7 @@
         description: "בעורך הפוסט לוחצים על ״מעקב פיתוח״ או על Alt+Shift+M כדי ליצור ולעדכן טבלת שיפורים ותקלות. בקריאה אפשר לחפש ולסנן לפי מצב. אם הסקריפט העצמאי פעיל, הטבלאות ימשיכו לפעול גם אחרי כיבוי המודול.",
         category: "ממשק ותצוגה",
         originalFile: "Mitmachim-Roadmap/Mitmachim-Roadmap.user.js",
-        version: "1.1.1",
+        version: "1.1.2",
         author: "moishyf",
         runAt: "document-idle",
         matches: ["https://mitmachim.top/*", "https://www.mitmachim.top/*"],
@@ -29826,9 +29836,9 @@
         enabledByDefault: true,
         requiresReload: true,
         storageKeys: [],
-        sourceSha256: "1c14319938a0c2e60ad67a4f63b6a8dcd9a73598729c279d9b8cccc99581321f",
-        originalBodySha256: "03e3b8c25f38ba9fed369e76cc17b93786ce35a2456bf57bae9ad8ad71ad7809",
-        embeddedBodySha256: "03e3b8c25f38ba9fed369e76cc17b93786ce35a2456bf57bae9ad8ad71ad7809",
+        sourceSha256: "9029637ab74a8d35e5446258aad70977c428e167b0e33fbdf2c91802d21dfdb1",
+        originalBodySha256: "394509bdfe88586c2dbbcfa68ebfda632051a56a5c5db609e816cec8cc59b767",
+        embeddedBodySha256: "394509bdfe88586c2dbbcfa68ebfda632051a56a5c5db609e816cec8cc59b767",
         mergeChanges: [],
         factory: function () {
 /* SOURCE_START: Mitmachim-Roadmap/Mitmachim-Roadmap.user.js */
@@ -29920,9 +29930,56 @@ const css=`
 // Both installations share the DOM even in separate userscript sandboxes.
 // Standalone 1.1.0 has no marker but installs its stylesheet before scanning.
 const page = document.documentElement;
+const previewSelector='[component="post/parent/content"]';
+function protectSearch(query){
+  query.autocomplete='off';
+  query.setAttribute('data-1p-ignore','true');
+  query.setAttribute('data-lpignore','true');
+  let typed='';
+  function restore(){
+    if(query.value===typed) return;
+    query.value=typed;
+    query.oninput?.();
+  }
+  query.addEventListener('input',()=>{
+    if(document.activeElement===query && !query.matches(':autofill')) typed=query.value;
+    else query.value=typed;
+  },true);
+  query.addEventListener('focus',restore);
+  query.addEventListener('change',restore);
+  if(query.value) restore();
+}
+
+// Older standalone versions can win the startup race and own all table controls.
+function guardLegacyBars(){
+  const selector='.mtr-read > input[type="search"]';
+  function guard(query){
+    const bar=query.parentElement;
+    if(bar.closest(previewSelector)){
+      const table=bar.nextElementSibling;
+      if(table?.matches('table.mtr-table')){
+        for(const row of table.querySelectorAll('tbody tr')) row.hidden=false;
+        bar.remove();
+      }
+    }else if(!query.hasAttribute('autocomplete')) protectSearch(query);
+  }
+  document.querySelectorAll(selector).forEach(guard);
+  new MutationObserver(records=>{
+    for(const record of records) for(const n of record.addedNodes){
+      if(n.nodeType!==1 || !n.isConnected) continue;
+      if(n.matches(selector)) guard(n);
+      else n.querySelectorAll(selector).forEach(guard);
+    }
+  }).observe(document.body,{childList:true,subtree:true});
+}
+if(page.hasAttribute('data-mtr-search-guard')) return;
+page.setAttribute('data-mtr-search-guard','1');
 if (page.hasAttribute('data-mtr-active') || Array.from(document.head.querySelectorAll('style')).some(
   style => style.textContent.includes('.mtr-launch') && style.textContent.includes('.mtr-read')
-)) return;
+)){
+  guardLegacyBars();
+  return;
+}
 page.setAttribute('data-mtr-active', '1');
 document.head.append(node('style',css));
 const editorCSS=`
@@ -30109,6 +30166,7 @@ function openEditor(area){
   d.showModal();body.querySelector('input').focus();
 }
 function enhance(table){
+  if(table.closest(previewSelector)) return;
   const heads=Array.from(table.querySelectorAll('thead th'),e=>e.textContent.trim());
   if(heads[0]!==fields[0]||heads[1]!==fields[1]||!table.tBodies.length) return;
   const rows=Array.from(table.tBodies[0].rows);
@@ -30125,6 +30183,7 @@ function enhance(table){
     for(const r of rows) r.hidden=!!((filter.selectedIndex&&status(r)!==filter.value)||!r.textContent.toLowerCase().includes(query.value.trim().toLowerCase()));
     count.textContent=rows.filter(r=>!r.hidden).length+' מתוך '+rows.length;
   }
+  protectSearch(query);
   query.oninput=filter.onchange=apply;
   bar.append(node('strong','מעקב פיתוח'),query,filter,count);apply();table.before(bar);
 }
@@ -30175,7 +30234,7 @@ scan();
     }
     ];
 
-    const UNIFIED_VERSION = '2.3.2';
+    const UNIFIED_VERSION = '2.3.3';
     const MANAGER_STATE_KEY = 'nodebb-unified:manager-state:v1';
     const AUTOMATIC_BACKUP_KEY = 'nodebb-unified:automatic-backup:v1';
     const PANEL_HOST_ID = 'nodebb-unified-manager-host-v1';
