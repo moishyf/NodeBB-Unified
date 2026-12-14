@@ -28,7 +28,7 @@ function decodeMarker(text) {
 const hasMarker = t => !!decodeMarker(t);
 const stripLegacy = str => (typeof str === 'string' ? str.replace(LEGACY_RE, '') : str);
 
-const UNSAFE_RE = /(https?:\/\/\S+|www\.\S+|\[[^\]]*\]\([^)]*\)|[@#][^\s@#]+)/gi;
+const UNSAFE_RE = /(^ {0,3}\|(?!\|)[^\n]*\|[ \t]*$|https?:\/\/\S+|www\.\S+|\[[^\]]*\]\([^)]*\)|[@#][^\s@#]+|:[^\s:]+:)/gim;
 const RUN_RE = /[\p{L}\p{N}]+/gu;
 function insertMarkerInto(str) {
     if (typeof str !== 'string' || !str) return str;
@@ -69,6 +69,12 @@ assert.ok(injected.startsWith('תראו' + MARKER), 'הסימן אחרי המי�
 const s2 = insertMarkerInto('||דוגמא||');
 assert.strictEqual(s2, '||דוגמא' + MARKER + '||', 'הסימן בתוך הספוילר, התוחמים שלמים');
 assert.ok(s2.startsWith('||') && s2.endsWith('||'), 'תוחמי ||..|| שלמים');
+
+assert.strictEqual(insertMarkerInto(':smile:'), ':smile:');
+assert.strictEqual(insertMarkerInto(':heart: שלום'), ':heart: שלום' + MARKER);
+
+const table = '| שיפור או תקלה | מצב |\n| ---: | ---: |\n| דוגמה | ✓ הושלם |';
+assert.strictEqual(insertMarkerInto(table), table);
 
 // --- idempotent ---
 assert.strictEqual(insertMarkerInto(injected), injected, 'הזרקה כפולה נמנעת');

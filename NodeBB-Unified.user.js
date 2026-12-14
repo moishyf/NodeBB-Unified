@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NodeBB Unified – אוסף הכלים המאוחד
 // @namespace    https://mitmachim.top/nodebb-unified/
-// @version      2.2.0
+// @version      2.3.5
 // @description  מאחד את סקריפטי NodeBB המקוריים במודולים מבודדים עם פאנל ניהול מרכזי, גיבוי ואבחון
 // @author       מחברי הסקריפטים המקוריים
 // @updateURL    https://raw.githubusercontent.com/moishyf/NodeBB-Unified/main/NodeBB-Unified.user.js
@@ -41,11 +41,22 @@
         })[character]);
     }
 
+    function chatSuggestionsOpen(field) {
+        if (field.getAttribute('aria-expanded') === 'true' || field.getAttribute('aria-activedescendant')) return true;
+        const menus = document.querySelectorAll(
+            '.textcomplete-dropdown, .autocomplete-suggestions, .ui-autocomplete, .tribute-container, .chat-input [role="listbox"]'
+        );
+        return Array.from(menus).some(menu =>
+            menu.getClientRects().length && menu.querySelector('li, [role="option"], .autocomplete-suggestion')
+        );
+    }
+
     const modules = [
     {
         id: "hebrew-translations",
         name: "תרגום לעברית – אימוג'ים, התראות וסקרים | מתמחים טופ",
-        description: "מתרגם טקסטים ותיאורים לעברית בלי לשנות מזהים פנימיים של האתר",
+        title: "תרגום לעברית",
+        description: "מציג שמות של אימוג׳ים, אפשרויות בסקרים והודעות מערכת נפוצות בעברית. התרגום מופיע אצלך בדפדפן והתוכן שכתבו חברי הפורום נשאר בשפת המקור.",
         category: "ממשק ותצוגה",
         originalFile: "תרגום לעברית – אימוג'ים, התראות וסקרים.txt",
         version: "2.1.0",
@@ -795,7 +806,8 @@
     {
         id: "smart-shortcuts-random-topic",
         name: "קיצורי דרך ונושא אקראי חכם – מתמחים טופ",
-        description: "קיצורים בסרגל הצד ונושא אקראי אמיתי מכל הזמנים, לפי קטגוריות וסוג נושא",
+        title: "קיצורי דרך ונושא אקראי",
+        description: "מוסיף קיצורים לסרגל הצד. ב״נושא אקראי״ אפשר לבחור קטגוריות וסוג נושא ולהגריל גם דיונים ישנים. בניית רשימת הנושאים הראשונית עשויה לקחת זמן.",
         category: "ניווט וחיפוש",
         originalFile: "קיצורי דרך ונושא אקראי חכם.txt",
         version: "4.1.0",
@@ -4201,7 +4213,8 @@
     {
         id: "ellipsis-font-fix",
         name: "NodeBB Cards - Fix Ellipsis",
-        description: "",
+        title: "תיקון סמל שלוש הנקודות",
+        description: "מתקן את הגופן של סמל התפריט ⋮ בכרטיסים ובחלונות קופצים. כדאי להפעיל אם במקום שלוש הנקודות מופיע ריבוע או סמל חסר.",
         category: "ממשק ותצוגה",
         originalFile: "מראה שלוש נקודות.txt",
         version: "1.1",
@@ -4214,8 +4227,8 @@
         storageKeys: [],
         sourceSha256: "671751d12cc105f30ef65b79df8d786270f3aa364f142193f1418029229ca848",
         originalBodySha256: "a10d3eb45d991feeb59871a6985cbba7e99bf28f05f31950dc11bc62216758ee",
-        embeddedBodySha256: "a10d3eb45d991feeb59871a6985cbba7e99bf28f05f31950dc11bc62216758ee",
-        mergeChanges: [],
+        embeddedBodySha256: "55546e312696321c0884cefa14d7c30744cc5823f5bef703b80fe030b6bfa67d",
+        mergeChanges: ["החלפת סריקות DOM בעיצוב CSS"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -4235,23 +4248,12 @@
 (function () {
     'use strict';
 
-    function fix() {
-        document.querySelectorAll('.fa-ellipsis-v').forEach(el => {
-            el.style.fontFamily = '"Font Awesome 7 Free"';
-            el.style.fontWeight = '900';
-        });
-    }
-
-    // מיד כשהדף נטען
-    fix();
-
-    // כל פעם שנוסף תוכן חדש (הפופאפ)
-    new MutationObserver(fix).observe(document.documentElement, {
-        childList: true,
-        subtree: true
-    });
-
-    
+    GM_addStyle(`
+        .fa-ellipsis-v {
+            font-family: "Font Awesome 7 Free" !important;
+            font-weight: 900 !important;
+        }
+    `);
 })();
 /* SOURCE_END: מראה שלוש נקודות.txt */
         }
@@ -4260,7 +4262,8 @@
     {
         id: "marked-users-display-fixes",
         name: "תיקוני תצוגה למשתמשים מסומנים | מתמחים טופ",
-        description: "בועת הערה קומפקטית ואייקון מרכז ניהול בסרגל השמאלי",
+        title: "תצוגת משתמשים מסומנים",
+        description: "מצמצם את בועת ההערה ומסדר את סמל מרכז הניהול בסרגל השמאלי. ליצירת הערות ותגיות יש להפעיל גם את ״סימון משתמשים והערות פרטיות״.",
         category: "משתמשים ופרופיל",
         originalFile: "תיקוני תצוגה למשתמשים מסומנים.txt",
         version: "1.3.0",
@@ -4867,7 +4870,8 @@
     {
         id: "whatsapp-chat-style",
         name: "עיצוב צאט מתמחים.טופ",
-        description: "עיצוב משופר לצ'אט במתמחים טופ, כולל תמיכה בהודעות קוליות",
+        title: "עיצוב בועות בצ׳אט",
+        description: "מציג את השיחה בבועות בסגנון WhatsApp ומסדר את תצוגת ההודעות הקוליות. לחיצה כפולה מסמנת מילה. לציטוט הודעה שלמה מחזיקים Alt ולוחצים פעמיים. להקלטה יש להפעיל גם את ״הודעות קוליות בצ׳אט״.",
         category: "צ'אט",
         originalFile: "עיצוב צאט מתמחים.טופ.txt",
         version: "1.3",
@@ -4880,8 +4884,8 @@
         storageKeys: [],
         sourceSha256: "591af390ff49d4ed04634e8118fc011915065524bea44504af980fa86e8146d4",
         originalBodySha256: "4e7fb43aa1faf98b2052dd52b0ca5e5d221a2ac9d99aa27c86f2e36f4ab742f6",
-        embeddedBodySha256: "4e7fb43aa1faf98b2052dd52b0ca5e5d221a2ac9d99aa27c86f2e36f4ab742f6",
-        mergeChanges: [],
+        embeddedBodySha256: "e7e573fbe3916f83800c782107202d48d934270851ed8da9b38019cd290bd8f2",
+        mergeChanges: ["ציטוט מפורש עם Alt ולחיצה כפולה","החלת רקע בצ׳אט בלבד"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -4908,7 +4912,7 @@
          * רקע הצ'אט בצבע חום־בז' עם תבנית.
          * מתאים לחלונית הקטנה ולעמוד הצ'אטים המלא.
          */
-        .modal-content,
+        .modal-content:has([component="chat/input"], [component="chat/message"], .chat-input),
         [component="chat/main-wrapper"] {
             background-color: #efeae2 !important;
             background-image: url("https://raw.githubusercontent.com/Tzadikvtovlo/New-style-for-chat-in-mitmachim.top/refs/heads/main/background.png") !important;
@@ -5071,19 +5075,14 @@
     document.head.appendChild(style);
 
     /*
-     * לחיצה כפולה על הודעה מוסיפה אותה כציטוט
+     * Alt ולחיצה כפולה על הודעה מוסיפים אותה כציטוט
      * לתיבת הכתיבה.
      */
     $(document).on(
         'dblclick',
         '[component="chat/message"], [component="chat/message/body"], .chat-message',
         function (event) {
-            event.preventDefault();
-            event.stopPropagation();
-
-            if (window.getSelection) {
-                window.getSelection().removeAllRanges();
-            }
+            if (!event.altKey || event.target.closest('a, button, input, textarea, audio, video')) return;
 
             const bodyEl = this.querySelector('[component="chat/message/body"]') || this;
             const messageText = (bodyEl.innerText || bodyEl.textContent || '').trim();
@@ -5093,16 +5092,21 @@
             }
 
             const lines = messageText.split('\n');
-            const input = document.querySelector('[component="chat/input"]') || document.querySelector('.chat-input textarea');
+            const chat = this.closest('[component="chat/main-wrapper"], .modal-content, .chat-window') || document;
+            const input = chat.querySelector('textarea[component="chat/input"], .chat-input textarea');
 
             if (!input) {
                 return;
             }
 
+            event.preventDefault();
+            event.stopPropagation();
+            window.getSelection()?.removeAllRanges();
+
             const quoteBlock = `>${lines.join('\n>')}\n\n`;
 
             if (!input.value.includes(quoteBlock)) {
-                input.value += quoteBlock;
+                input.value += (input.value && !input.value.endsWith('\n') ? '\n' : '') + quoteBlock;
                 input.dispatchEvent(new Event('input', { bubbles: true }));
                 input.dispatchEvent(new Event('change', { bubbles: true }));
             }
@@ -5118,7 +5122,8 @@
     {
         id: "thousand-posts-text-fix",
         name: "תיקון הודעת 1000 פוסטים – מתמחים טופ",
-        description: "מחליף בהודעה הקופצת את הכיתוב 1000 תודות בכיתוב 1000 פוסטים",
+        title: "תיקון הודעת אלף פוסטים",
+        description: "מתקן את הנוסח בחלון הקופץ מ״אלף תודות״ ל״אלף פוסטים״. השינוי מקומי ושומר על מספר הפוסטים והמוניטין שלך.",
         category: "ממשק ותצוגה",
         originalFile: "תיקון הודעת 1000 פוסטים.txt",
         version: "1.0.0",
@@ -5327,7 +5332,8 @@
     {
         id: "nodebb-dashboard",
         name: "NodeBB Dashboard Integrated - FULL & SECURED",
-        description: "מערכת ניהול פורומים: הזרקה לתפריט, דשבורד מרכז (תיקון Bootstrap + הגנת XSS מלאה)",
+        title: "לוח נושאים מכמה פורומים",
+        description: "פותח מהתפריט לוח שמרכז נושאים שטרם קראת בפורומים שהוספת. אפשר לפתוח נושא באתר המקורי או לסמן נושאים נבחרים כנקראו באותם פורומים.",
         category: "מעקב וניהול",
         originalFile: "מערכת ניהול פורומים.txt",
         version: "0.3.4",
@@ -5823,7 +5829,8 @@
     {
         id: "chat-formatting-window",
         name: "NodeBB Chat Formatter - Pro (V2.4 - Multi Site)",
-        description: "הוספת סרגל כפתורי עיצוב לחלון הצ'אט בפורומי NodeBB -  עובד בכמה אתרים",
+        title: "סרגל עיצוב בצ׳אט",
+        description: "מוסיף מעל תיבת ההודעה כלים להדגשה, לקישורים, לקוד ולציטוט. אפשר גם לסמן טקסט בשיחה ולצטט אותו בתשובה.",
         category: "צ'אט",
         originalFile: "עיצוב לחלון הצ'אט.txt",
         version: "2.4",
@@ -5836,8 +5843,8 @@
         storageKeys: [],
         sourceSha256: "5db2a5dde7555fb8d45ea8bc9890384d9764bc74daab2dbb30decd1046ca42bc",
         originalBodySha256: "cf046544278e678a44e54647cc1ef7c4e79c4ff11abee6793adc754faaa947de",
-        embeddedBodySha256: "cf046544278e678a44e54647cc1ef7c4e79c4ff11abee6793adc754faaa947de",
-        mergeChanges: [],
+        embeddedBodySha256: "783363d89e1eff7dbf8a347eab4de7d9f871c83def6a3e6e45a49e5fd89b961b",
+        mergeChanges: ["ציטוט הבחירה הנוכחית וסריקה בהוספת תיבות בלבד"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -5940,7 +5947,8 @@
 
     // ─── Floating quote button ───────────────────────────────────────────────
 
-    function addQuoteButtonToSelection() {
+    function addQuoteButtonToSelection(event) {
+        if (event.target.closest?.('#floating-quote-btn')) return;
         const selection  = window.getSelection();
         const selectedText = selection.toString().trim();
 
@@ -5958,7 +5966,9 @@
         }
 
         const range = selection.getRangeAt(0);
-        const selectedElement = range.commonAncestorContainer.parentElement;
+        const container = range.commonAncestorContainer;
+        const selectedElement = container instanceof Element ? container : container.parentElement;
+        if (!selectedElement) return;
 
         if (selectedElement.closest('textarea') || selectedElement.closest('.chat-input')) {
             const existingBtn = document.getElementById('floating-quote-btn');
@@ -5970,6 +5980,8 @@
         if (!quoteBtn) {
             quoteBtn = document.createElement('button');
             quoteBtn.id = 'floating-quote-btn';
+            quoteBtn.type = 'button';
+            quoteBtn.addEventListener('mousedown', event => event.preventDefault());
             quoteBtn.innerHTML = '<i class="fa fa-quote-left"></i> ציטוט';
             quoteBtn.style.cssText = `
                 position: fixed;
@@ -5989,23 +6001,25 @@
             quoteBtn.addEventListener('mouseover', () => { quoteBtn.style.background = '#0056b3'; });
             quoteBtn.addEventListener('mouseout',  () => { quoteBtn.style.background = '#007bff'; });
 
-            quoteBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                const textarea = document.querySelector('textarea[component="chat/input"]');
-                if (textarea) {
-                    const currentValue = textarea.value;
-                    const lines = selectedText.split('\n');
-                    const quotedText = lines.map(line => '> ' + line).join('\n');
-                    textarea.value = currentValue + (currentValue ? '\n' : '') + quotedText;
-                    textarea.focus();
-                    textarea.dispatchEvent(new Event('input', { bubbles: true }));
-                    quoteBtn.remove();
-                    window.getSelection().removeAllRanges();
-                }
-            });
-
             document.body.appendChild(quoteBtn);
         }
+
+        const chat = selectedElement.closest('.modal-content, .chat-window, [component="chat/main-wrapper"]');
+        const textarea = chat ? chat.querySelector('textarea[component="chat/input"]') : chatTextarea;
+        if (!textarea) {
+            quoteBtn.remove();
+            return;
+        }
+        quoteBtn.onclick = event => {
+            event.preventDefault();
+            quoteBtn.remove();
+            if (!textarea.isConnected) return;
+            const quotedText = selectedText.split('\n').map(line => '> ' + line).join('\n');
+            textarea.value += (textarea.value ? '\n' : '') + quotedText;
+            textarea.focus();
+            textarea.dispatchEvent(new Event('input', { bubbles: true }));
+            window.getSelection().removeAllRanges();
+        };
 
         const rect = range.getBoundingClientRect();
         quoteBtn.style.top  = (rect.bottom + 10) + 'px';
@@ -6066,7 +6080,17 @@
     }
 
 
-    const observer = new MutationObserver(scanForTextareas);
+    const observer = new MutationObserver(records => {
+        for (const record of records) {
+            for (const node of record.addedNodes) {
+                if (!(node instanceof Element)) continue;
+                if (node.matches('textarea[component="chat/input"]') || node.querySelector('textarea[component="chat/input"]')) {
+                    scanForTextareas();
+                    return;
+                }
+            }
+        }
+    });
     observer.observe(document.body, { childList: true, subtree: true, attributes: false });
 
     console.log('🚀 NodeBB Chat Formatter v2.4 - מופעל!');
@@ -6079,7 +6103,8 @@
     {
         id: "hebrew-date",
         name: "תאריך עברי לצד תאריך לועזי | מתמחים טופ",
-        description: "מוסיף תאריך עברי לתאריכים מלאים ולבועות הריחוף, בלי להוסיף בכותרות שבין פוסטים",
+        title: "תאריך עברי",
+        description: "מוסיף את התאריך העברי לצד תאריך מלא ובחלונית שמופיעה כשמצביעים על זמן הפרסום. כותרות התאריך בין הפוסטים נשארות כפי שהן.",
         category: "ממשק ותצוגה",
         originalFile: "תאריך עברי לצד תאריך לועזי.txt",
         version: "1.1.0",
@@ -6092,8 +6117,8 @@
         storageKeys: [],
         sourceSha256: "0326e60f9a5bfa69f9071cda7c11d7623997dc48caac74a62f48ff6dd49c12ac",
         originalBodySha256: "5c9912646aec99c8e5b762a500c0067fb34dc46d0e9abd589f47b160c1ac03ab",
-        embeddedBodySha256: "5c9912646aec99c8e5b762a500c0067fb34dc46d0e9abd589f47b160c1ac03ab",
-        mergeChanges: [],
+        embeddedBodySha256: "c32906d60f00f3a08dc73343b79fd941416844cb5ea42fdb34a0a38751edb7cb",
+        mergeChanges: ["זיהוי מפרידי תאריך ברשימת הפוסטים"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -6787,78 +6812,14 @@
             return true;
         }
 
-        return false;
-                /*
-         * כותרות תאריך גדולות בין פוסטים.
-         * לדוגמה: ב׳ באב תשפ״ו עם נקודה ליד.
-         */
-        const separatorContainer = element.closest(
-            '.topic-posts > li,' +
-            '[component="post/container"],' +
-            '[component="topic/posts"] > *,' +
-            '.posts-list > *'
+        // Some NodeBB themes render a date as an unlabelled row between posts.
+        const row = element.closest('.topic-posts > li, [component="topic/posts"] > *, .posts-list > *');
+        return Boolean(
+            row &&
+            !row.matches('[component="post"], [data-pid]') &&
+            !row.querySelector('[component="post/content"], [itemprop="author"], [component="post/actions"], .post-content') &&
+            normalizeVisibleText(row.textContent).length < 60
         );
-
-        const text = normalizeVisibleText(element.textContent);
-
-        const looksLikeHebrewDateSeparator =
-            /^[•·]?\s*[א-ת][׳״']?\s+ב[א-ת]+\s+[א-ת״׳']+\s*[•·]?$/.test(text) ||
-            /^[•·]\s+/.test(text) ||
-            /\s+[•·]$/.test(text);
-
-        const isSmallStandaloneBlock =
-            element.children.length === 0 &&
-            text.length > 0 &&
-            text.length < 40 &&
-            element.getBoundingClientRect().height < 55;
-
-        const parentText =
-            normalizeVisibleText(
-                element.parentElement?.textContent
-            );
-
-        const parentLooksLikeSeparator =
-            parentText === text &&
-            element.parentElement?.children.length <= 3;
-
-        if (
-            looksLikeHebrewDateSeparator &&
-            (
-                isSmallStandaloneBlock ||
-                parentLooksLikeSeparator ||
-                separatorContainer
-            )
-        ) {
-            return true;
-        }
-
-        /*
-         * NodeBB יוצר לעיתים מפריד כתאריך בתוך LI ללא
-         * component קבוע. מזהים לפי מבנה: אין תוכן פוסט,
-         * אין כותב ואין כפתורי פעולות.
-         */
-        const possibleSeparator = element.closest(
-            'li, .topic-post, .posts-list-item, [data-index]'
-        );
-
-        if (
-            possibleSeparator &&
-            !possibleSeparator.querySelector('[component="post/content"]') &&
-            !possibleSeparator.querySelector('[itemprop="author"]') &&
-            !possibleSeparator.querySelector('[component="post/actions"]')
-        ) {
-            const separatorText =
-                normalizeVisibleText(
-                    possibleSeparator.textContent
-                );
-
-            if (
-                separatorText.length > 0 &&
-                separatorText.length < 60
-            ) {
-                return true;
-            }
-        }
     }
 
     function getExistingAddition(element) {
@@ -7492,7 +7453,8 @@
     {
         id: "topic-tag-filter",
         name: "מתמחים טופ - סינון נושאים לפי תגיות (ריבוי תגיות + טעינה דינמית)",
-        description: "סינון <li class=\"category-item\"> בדף user/*/topics לפי תגיות span (המלצה, בקשה וכו'), כולל נושאים שנוספים בגלילה/דפדוף.‏",
+        title: "סינון נושאים לפי תגיות",
+        description: "בלשונית הנושאים בפרופיל אפשר לבחור כמה תגיות, למשל ״בקשה״ ו״המלצה״. הסינון חל גם על נושאים שנטענים בהמשך הגלילה.",
         category: "ניווט וחיפוש",
         originalFile: "סינון נושאים לפי תגיות.txt",
         version: "3.0",
@@ -7772,7 +7734,8 @@
     {
         id: "keyword-alerts",
         name: "מתמחים טופ - מעקב חכם לפי מילות מפתח",
-        description: "התראות חכמות על נושאים ופוסטים חדשים לפי מילות מפתח",
+        title: "מעקב לפי מילות מפתח",
+        description: "מגדירים מילים או ביטויים למעקב. בזמן שהפורום פתוח הכלי בודק מדי פעם אם נוספו נושאים או תגובות מתאימים ומתריע על התאמות.",
         category: "מעקב וניהול",
         originalFile: "מעקב חכם לפי מילות מפתח.txt",
         version: "2.0.0",
@@ -11451,7 +11414,8 @@
     {
         id: "chat-edit-enter",
         name: "שליחת עריכת הודעה בצ׳אט באמצעות Enter – מתמחים טופ",
-        description: "Enter שומר עריכת הודעה קיימת בצ׳אט, ו-Shift+Enter יורד שורה. לא משנה שום שדה אחר.",
+        title: "שמירת עריכה בצ׳אט עם Enter",
+        description: "בעת עריכת הודעה שכבר נשלחה, Enter שומר את השינוי ו־Shift+Enter מוסיף שורה. ההגדרה חלה רק על עריכת הודעה קיימת.",
         category: "צ'אט",
         originalFile: "שליחת עריכת הודעה בצ׳אט באמצעות Enter.txt",
         version: "1.1.0",
@@ -11464,8 +11428,8 @@
         storageKeys: [],
         sourceSha256: "36e2781fc83a8262ae0f59453406a28c2360d17de8d05f687bc81cf0c9a665bb",
         originalBodySha256: "4bd12ac7522fd45635c17a081cb962f814199787222c849f040180d4c009e4e0",
-        embeddedBodySha256: "9dda9cb41e53edf712a89025df643d91957d5631a6988d6cb8e326435267e9aa",
-        mergeChanges: ["הוחרגו חלונות Keyword Alerts, Reading List ו־Private User Notes מזיהוי Enter של עריכת צ׳אט."],
+        embeddedBodySha256: "c48c57be260477551f5b4c3cf47f9315c0898c88bbbb20132a353cf83abef346",
+        mergeChanges: ["הוחרגו חלונות Keyword Alerts, Reading List ו־Private User Notes מזיהוי Enter של עריכת צ׳אט.","שמירת Enter להשלמה אוטומטית"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -11863,6 +11827,8 @@
             return;
         }
 
+        if (chatSuggestionsOpen(field)) return;
+
         event.preventDefault();
         event.stopPropagation();
         event.stopImmediatePropagation();
@@ -11930,7 +11896,8 @@
     {
         id: "online-user-status",
         name: "סטטוס משתמשים מחוברים – מתמחים טופ",
-        description: "מציג נקודה ירוקה ליד משתמשים מחוברים בפרופילים, בצ׳אטים, בהתראות וברשימת המשתמשים",
+        title: "סימון משתמשים מחוברים",
+        description: "נקודה ירוקה מציינת מי מחובר כעת לפי נתוני הפורום. היא מופיעה בין היתר בפרופילים, בצ׳אט, בהתראות וברשימת המשתמשים.",
         category: "משתמשים ופרופיל",
         originalFile: "סטטוס משתמשים מחוברים.txt",
         version: "5.0.0",
@@ -13471,7 +13438,8 @@
     {
         id: "reading-list",
         name: "מתמחים טופ - רשימת קריאה ושמור לאחר כך",
-        description: "שמירת פוסטים לרשימת קריאה אישית, חיפוש, הערות, ייצוא וייבוא - ללא API",
+        title: "רשימת קריאה",
+        description: "שומרים פוסט לקריאה מאוחרת דרך הכפתור שלצדו. ברשימה האישית אפשר לחפש, להוסיף הערה ולייצא או לייבא את הרשימה.",
         category: "תוכן ופוסטים",
         originalFile: "רשימת קריאה ושמור לאחר כך.txt",
         version: "1.1.0",
@@ -15837,7 +15805,8 @@
     {
         id: "quick-chat-post-link",
         name: "כפתור צאט מתמחים.טופ",
-        description: "הזרקת לחצן צ'אט מהיר ליד כל פוסט בפורום מתמחים.טופ והדבקת קישור הפוסט אוטומטית",
+        title: "צ׳אט עם כותב הפוסט",
+        description: "לחיצה על ״צ׳אט״ ליד פוסט של משתמש אחר פותחת שיחה איתו ומכניסה קישור לפוסט בתחילת הטיוטה. אפשר להוסיף הודעה ולשלוח כשרוצים.",
         category: "צ'אט",
         originalFile: "כפתור צאט מתמחים.טופ.txt",
         version: "1.1",
@@ -16010,7 +15979,8 @@
     {
         id: "empty-chat-cleanup",
         name: "ניקוי צ'אטים ריקים - מתמחים טופ",
-        description: "מסתיר אוטומטית שיחות צ'אט ריקות או שבורות ברשימת הצ'אטים במתמחים טופ",
+        title: "הסתרת שיחות ריקות",
+        description: "מסתיר מהרשימה שיחות שהתצוגה המקדימה שלהן ריקה או פגומה. תמונה, סרטון, שמע או קישור בתצוגה המקדימה משאירים את השיחה גלויה גם בלי טקסט.",
         category: "צ'אט",
         originalFile: "ניקוי צ'אטים ריקים.txt",
         version: "1.1.0",
@@ -16023,8 +15993,8 @@
         storageKeys: [],
         sourceSha256: "a12f30cdc47cfbdad1406ba138c8b6a3f086435fec0a74b0cdcc6f988389a7d2",
         originalBodySha256: "d52295e48046c4206a04dc793169df27b01b7a54abc0cd5d6121b0f230555746",
-        embeddedBodySha256: "d52295e48046c4206a04dc793169df27b01b7a54abc0cd5d6121b0f230555746",
-        mergeChanges: [],
+        embeddedBodySha256: "e7c3078cc47896bc33048062dfe6123083b794b57506b95c7e16ae3e19bbcbdd",
+        mergeChanges: ["שמירה על תצוגות מדיה וצמצום סריקות"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -16068,13 +16038,9 @@
     function isEmptyOrBrokenChat(room) {
         const teaser = room.querySelector(TEASER_SELECTOR);
 
-        /*
-         * זה העיקרון שבו השתמש התוסף המקורי:
-         *
-         * 1. אין בכלל אזור של הודעה אחרונה.
-         * 2. או שיש אזור כזה, אבל אין בו שום טקסט.
-         */
-        return !teaser || teaser.textContent.trim() === '';
+        const preview = teaser || room.querySelector('[component="chat/room/teaser"]');
+        return !preview || (!preview.textContent.trim() &&
+            !preview.querySelector('img, video, audio, a[href], [component="chat/message/attachment"]'));
     }
 
     /*
@@ -16119,33 +16085,18 @@
         }, CHECK_DELAY);
     }
 
-    /*
-     * רשימת הצ'אטים במתמחים טופ נטענת באופן דינמי,
-     * ולכן מאזינים לכל שינוי בעמוד.
-     */
+    // Only room updates and newly inserted lists can change the result.
     const observer = new MutationObserver(mutations => {
-        let relevantChange = false;
-
         for (const mutation of mutations) {
-            if (mutation.type === 'characterData') {
-                relevantChange = true;
-                break;
+            const target = mutation.target.nodeType === Node.TEXT_NODE
+                ? mutation.target.parentElement : mutation.target;
+            if (target?.closest(ROOM_SELECTOR) || Array.from(mutation.addedNodes).some(node =>
+                node.nodeType === Node.ELEMENT_NODE &&
+                (node.matches(ROOM_SELECTOR) || node.querySelector(ROOM_SELECTOR))
+            )) {
+                scheduleScan();
+                return;
             }
-
-            if (
-                mutation.type === 'childList' &&
-                (
-                    mutation.addedNodes.length ||
-                    mutation.removedNodes.length
-                )
-            ) {
-                relevantChange = true;
-                break;
-            }
-        }
-
-        if (relevantChange) {
-            scheduleScan();
         }
     });
 
@@ -16167,7 +16118,8 @@
     {
         id: "recent-topics-button",
         name: "כפתור \"נושאים אחרונים\" במתמחים טופ",
-        description: "מוסיף כפתור \"נושאים אחרונים\" לסינון נושאים לפי תאריך יצירה במתמחים טופ",
+        title: "נושאים אחרונים",
+        description: "מוסיף לסרגל הצד קישור לנושאים לפי מועד פתיחתם, מהחדש לישן. כך אפשר למצוא דיונים חדשים גם כשדיונים ישנים מקבלים תגובות.",
         category: "ניווט וחיפוש",
         originalFile: "כפתור נושאים אחרונים.txt",
         version: "24193.644",
@@ -16289,7 +16241,8 @@
     {
         id: "profile-linkifier",
         name: "מתמחים טופ - קישורים ומיילים לחיצים בפרופיל",
-        description: "הופך כתובות אתרים וכתובות מייל בפרופילי מתמחים טופ לקישורים לחיצים",
+        title: "קישורים לחיצים בפרופיל",
+        description: "הופך כתובות אתרים ודוא״ל שמופיעות כטקסט בפרופיל לקישורים שאפשר לפתוח בלחיצה.",
         category: "משתמשים ופרופיל",
         originalFile: "קישורים ומיילים לחיצים בפרופיל.txt",
         version: "1.7",
@@ -16453,7 +16406,8 @@
     {
         id: "private-user-notes",
         name: "משתמשים מסומנים והערות אישיות | מתמחים טופ",
-        description: "תגיות, הערות פרטיות, מועדפים, מרכז ניהול, ייבוא וייצוא למשתמשי מתמחים טופ",
+        title: "סימון משתמשים והערות פרטיות",
+        description: "מאפשר להוסיף למשתמש תגית צבעונית או הערה אישית ולסמן אותו כמועדף. המידע נשמר אצלך בדפדפן ואפשר לנהל ולייצא אותו ממרכז הניהול.",
         category: "משתמשים ופרופיל",
         originalFile: "משתמשים מסומנים והערות אישיות.txt",
         version: "2.0.0",
@@ -20074,7 +20028,8 @@
     {
         id: "topic-search",
         name: "מתמחים טופ - חיפוש מושלם בתוך נושא",
-        description: "חיפוש יציב בתוך נושא, משולב בסרגל, עם הדגשת מילים וניווט ללא איפוס",
+        title: "חיפוש בתוך נושא",
+        description: "הקלידו או הדביקו מילים כדי להדגיש אותן בדיון. Enter עובר לתוצאה הבאה ו־Escape מנקה את החיפוש. מעבר לעמוד או לנושא אחר מאפס אותו.",
         category: "ניווט וחיפוש",
         originalFile: "חיפוש מושלם בתוך נושא.txt",
         version: "5.0.0",
@@ -20087,8 +20042,8 @@
         storageKeys: [],
         sourceSha256: "09c84f8f08139f1d529c8c2c60a070fffb27abbbea2ecf13ea182ea92ed6cd43",
         originalBodySha256: "120a4972afd6c9f65204d61bcea9c717edd3cfe4a1d59c6e8a74248017c7b40d",
-        embeddedBodySha256: "120a4972afd6c9f65204d61bcea9c717edd3cfe4a1d59c6e8a74248017c7b40d",
-        mergeChanges: [],
+        embeddedBodySha256: "59ba8f64c93a0c13da1e4afc32080679a792e60a6fd8950ddd5586a613bf082e",
+        mergeChanges: ["סינון מילוי אוטומטי ואיפוס החיפוש במעבר עמוד","הפחתת סריקות רקע"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -20210,7 +20165,7 @@
        לכן החלפת הסרגל על ידי NodeBB אינה מאפסת אותו.
     ========================================================= */
 
-    let currentTopicId = getTopicId();
+    let currentSearchPage = getSearchPage();
 
     let currentQuery = '';
     let currentResultIndex = -1;
@@ -20474,6 +20429,13 @@
         return Boolean(getTopicId());
     }
 
+    function getSearchPage() {
+        const topic = getTopicId();
+        const page = new URLSearchParams(location.search).get('page') || '1';
+        // NodeBB also changes the post index in the URL while scrolling.
+        return topic ? `${topic}:${page}` : '';
+    }
+
     function normalizeText(value) {
         return String(value || '')
             .replace(/\u00a0/g, ' ')
@@ -20686,6 +20648,9 @@
                     id="${CONFIG.inputId}"
                     type="search"
                     autocomplete="off"
+                    data-1p-ignore
+                    data-lpignore="true"
+                    data-bwignore
                     spellcheck="false"
                     placeholder="חיפוש בתוך הנושא..."
                     aria-label="חיפוש בתוך הנושא"
@@ -20739,7 +20704,31 @@
     function bindSearchEvents(root) {
         const input = root.querySelector(`#${CONFIG.inputId}`);
 
-        input.addEventListener('input', () => {
+        // Autofill can dispatch input without a corresponding edit in the field.
+        let editing = false;
+        input.addEventListener('focus', restoreLiveInput);
+        input.addEventListener('change', restoreLiveInput);
+        input.addEventListener('beforeinput', event => {
+            editing = event.isTrusted && document.activeElement === input;
+            if (editing && !event.isComposing) restoreLiveInput();
+        });
+        input.addEventListener('blur', () => {
+            editing = false;
+            restoreLiveInput();
+        });
+        input.addEventListener('input', event => {
+            const userEdit = editing && event.isTrusted && document.activeElement === input;
+            editing = false;
+            if (!input.isConnected || getSearchPage() !== currentSearchPage) {
+                checkForTopicChange();
+                return;
+            }
+            // The search field's built-in clear button can skip beforeinput.
+            const cleared = event.isTrusted && input.value === '';
+            if (!cleared && (!userEdit || input.matches(':autofill'))) {
+                restoreLiveInput();
+                return;
+            }
             currentQuery = input.value;
 
             clearTimeout(searchTimer);
@@ -20785,13 +20774,6 @@
                 event.preventDefault();
                 event.stopPropagation();
                 event.stopImmediatePropagation();
-
-                const liveInput =
-                    document.getElementById(CONFIG.inputId);
-
-                if (liveInput) {
-                    currentQuery = liveInput.value;
-                }
 
                 clearTimeout(searchTimer);
 
@@ -21177,12 +21159,7 @@
     }
 
     function prepareResults() {
-        const input =
-            document.getElementById(CONFIG.inputId);
-
-        if (input) {
-            currentQuery = input.value;
-        }
+        restoreLiveInput();
 
         if (!normalizeText(currentQuery)) {
             results = [];
@@ -21462,15 +21439,15 @@
     ========================================================= */
 
     function checkForTopicChange() {
-        const newTopicId = getTopicId();
+        const newPage = getSearchPage();
 
-        if (newTopicId === currentTopicId) {
+        if (newPage === currentSearchPage) {
             scheduleInjection(30);
             scheduleResultsRefresh();
             return;
         }
 
-        currentTopicId = newTopicId;
+        currentSearchPage = newPage;
 
         clearSearch(false);
 
@@ -21480,7 +21457,7 @@
             .getElementById(CONFIG.rootId)
             ?.remove();
 
-        if (newTopicId) {
+        if (newPage) {
             setTimeout(
                 () => injectSearchBar(),
                 100
@@ -21641,6 +21618,11 @@
         patchHistoryMethod('pushState');
         patchHistoryMethod('replaceState');
 
+        window.addEventListener('pageshow', event => {
+            if (event.persisted) clearSearch();
+            checkForTopicChange();
+        });
+
         window.addEventListener(
             'popstate',
             checkForTopicChange
@@ -21699,12 +21681,10 @@
          * אין כאן חישובי מיקום בזמן גלילה.
          */
         setInterval(() => {
-            checkForTopicChange();
-
-            if (
-                isTopicPage() &&
-                !document.getElementById(CONFIG.rootId)
-            ) {
+            if (document.hidden) return;
+            if (getSearchPage() !== currentSearchPage) {
+                checkForTopicChange();
+            } else if (currentSearchPage && !document.getElementById(CONFIG.rootId)) {
                 injectSearchBar();
             }
         }, 1800);
@@ -21727,7 +21707,8 @@
     {
         id: "search-sort-by-post-time",
         name: "מתמחים טופ - חיפוש לפי זמן הפוסט",
-        description: "משנה אוטומטית את ברירת המחדל בחיפוש לזמן הפוסט בסדר יורד",
+        title: "מיון חיפוש לפי זמן הפוסט",
+        description: "מגדיר את ברירת המחדל בחיפוש לפי מועד פרסום כל פוסט, מהחדש לישן. תגובה חדשה בדיון ישן יכולה להופיע בראש התוצאות.",
         category: "ניווט וחיפוש",
         originalFile: "חיפוש לפי זמן הפוסט.txt",
         version: "1.0.0",
@@ -21975,7 +21956,8 @@
     {
         id: "copy-post-link-content",
         name: "מתמחים טופ - העתקת קישור ותוכן הפוסט",
-        description: "מוסיף לכל פוסט אייקונים להעתקת קישור ישיר ולהעתקת תוכן הפוסט",
+        title: "העתקת קישור או תוכן של פוסט",
+        description: "מוסיף ליד כל פוסט שתי פעולות העתקה. אחת מעתיקה כתובת שמובילה ישירות לפוסט והשנייה מעתיקה את תוכנו ללוח.",
         category: "תוכן ופוסטים",
         originalFile: "העתקת קישור ותוכן הפוסט.txt",
         version: "1.2.1",
@@ -22799,7 +22781,8 @@
     {
         id: "last-read-sidebar-link",
         name: "מתמחים טופ - הודעות אחרונות שנקראו בצד שמאל",
-        description: "מוסיף כפתור להודעות האחרונות שנקראו בסרגל שנמצא פיזית בצד שמאל",
+        title: "הודעות אחרונות שנקראו",
+        description: "מוסיף לסרגל השמאלי קישור להיסטוריית הקריאה שלך בפורום. משם אפשר לחזור במהירות לדיונים שבהם ביקרת לאחרונה.",
         category: "ניווט וחיפוש",
         originalFile: "הודעות אחרונות שנקראו.txt",
         version: "2.1.0",
@@ -23357,7 +23340,8 @@
     {
         id: "voice-chat-messages",
         name: "מתמחים טופ - הודעות קוליות בצ'אט",
-        description: "הקלטה, עצירה, האזנה, המרה ל-WAV והעלאת הודעות קוליות בצ'אט של מתמחים טופ",
+        title: "הודעות קוליות בצ׳אט",
+        description: "מוסיף כפתור מיקרופון להקלטה ולהאזנה לפני השליחה. לאחר העלאת ההקלטה יש להמתין לקישור בתיבת הצ׳אט ולשלוח את ההודעה.",
         category: "צ'אט",
         originalFile: "הודעות קוליות בצ'אט.txt",
         version: "5.0.0",
@@ -23370,8 +23354,8 @@
         storageKeys: ["mitmachim_voice_chat_enabled_v5"],
         sourceSha256: "2f72eb640c76e6ae8b7ca071ae556e28a83e5033c180fda581e330bb9a2c87c7",
         originalBodySha256: "1cffab4a57740de201b41b730bb711eedb4fd3a41b108fcfa01cc4e951dd5191",
-        embeddedBodySha256: "1cffab4a57740de201b41b730bb711eedb4fd3a41b108fcfa01cc4e951dd5191",
-        mergeChanges: [],
+        embeddedBodySha256: "5b526bf5d4585d6e519f6d0db5da873cbb1c30ed30d442f721093877139164bb",
+        mergeChanges: ["נגן להקלטות הסקריפט בלבד"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -25316,10 +25300,14 @@
         return [...textareas];
     }
 
-    function isAudioUrl(url) {
-        return /\.(wav|mp3|webm|ogg|oga|m4a|opus)(?:[?#].*)?$/i.test(
-            String(url || '')
-        );
+    function isVoiceRecording(url) {
+        // NodeBB may prepend an upload timestamp to makeWavFilename().
+        try {
+            const path = new URL(url, location.href).pathname;
+            return /\/(?:\d+-)?voice-message-\d{8}-\d{6}\.wav$/i.test(path);
+        } catch {
+            return false;
+        }
     }
 
     function enhanceAudioLinks(root = document) {
@@ -25333,7 +25321,7 @@
         root.querySelectorAll('a[href]').forEach(link => {
             if (
                 link.dataset.mtVoiceEnhanced === '1' ||
-                !isAudioUrl(link.href)
+                !isVoiceRecording(link.href)
             ) {
                 return;
             }
@@ -25633,7 +25621,8 @@
     {
         id: "reputation-ranking",
         name: "מתמחים טופ – דירוג מוניטין בפוסטים ובפרופילים",
-        description: "מציג את מקום המשתמש בדירוג המוניטין מתחת לאווטאר בפוסטים ובכרטיס מעוצב בעמוד הפרופיל",
+        title: "דירוג מוניטין",
+        description: "מציג את מיקום המשתמש בדירוג מתחת לתמונה בפוסטים ובכרטיס בפרופיל. הדירוג המשוקלל מתחשב ביחס בין המוניטין למספר הפוסטים ובממוצע של הקבוצה.",
         category: "משתמשים ופרופיל",
         originalFile: "דירוג מוניטין בפוסטים ובפרופילים.txt",
         version: "3.2.0",
@@ -28965,7 +28954,8 @@
     {
         id: "hide-last-read-toast",
         name: "מתמחים טופ – ביטול התראת \"חזרה לפוסט האחרון\"",
-        description: "מסתיר את ההתראה הצפה \"לחצו כאן כדי לחזור לפוסט האחרון שקראתם בנושא זה\" ב-mitmachim.top. שאר ההתראות לא מושפעות.",
+        title: "הסתרת התראת חזרה לפוסט האחרון",
+        description: "מסתיר את ההודעה הצפה שמציעה לחזור לפוסט האחרון שקראת בנושא. הפורום ממשיך לזכור את מיקום הקריאה שלך.",
         category: "ממשק ותצוגה",
         originalFile: "ביטול התראה חזור לפוסט אחרון.txt",
         version: "1.2.0",
@@ -29074,7 +29064,8 @@
     {
         id: "confirm-downvote",
         name: "מתמחים טופ - אישור דיסלייק",
-        description: "מוסיף חלון אישור לפני מתן דיסלייק באתר מתמחים טופ",
+        title: "אישור לפני דיסלייק",
+        description: "לפני מתן דיסלייק נפתח חלון שבו אפשר לאשר או לבטל. הסרת דיסלייק שכבר נתת מתבצעת מיד.",
         category: "תוכן ופוסטים",
         originalFile: "אישור דיסלייק.txt",
         version: "1.0.0",
@@ -29254,7 +29245,8 @@
     {
         id: "hide-deleted-posts",
         name: "מתמחים טופ - הסתרת פוסטים מחוקים",
-        description: "מסתיר אוטומטית פוסטים ותגובות שנמחקו בפורום מתמחים טופ",
+        title: "הסתרת פוסטים מחוקים",
+        description: "מסתיר בדיון את שורות הפוסטים שסומנו כמחוקים. כיבוי ורענון יחזירו את התצוגה הרגילה בהתאם להרשאות שלך בפורום.",
         category: "תוכן ופוסטים",
         originalFile: "הסתרת פוסטים מחוקים.txt",
         version: "1.0.0",
@@ -29267,8 +29259,8 @@
         storageKeys: ["mitmachim_hide_deleted_posts_enabled_v1"],
         sourceSha256: "",
         originalBodySha256: "",
-        embeddedBodySha256: "",
-        mergeChanges: [],
+        embeddedBodySha256: "6ecf2f53bf80558c2e33a83fefbf85e02c4409952a57b9a1728d8ce1f14d4224",
+        mergeChanges: ["הסתרה באמצעות CSS בלבד כדי לאפשר שחזור פוסט"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -29294,35 +29286,12 @@
 
     GM_addStyle(`
         [component="post"].deleted,
-        li.deleted,
+        ul.posts > li.deleted,
+        .posts-list > li.deleted,
         .post-row.deleted {
             display: none !important;
         }
     `);
-
-    function hideDeletedPosts() {
-        if (typeof $ !== 'undefined') {
-            try {
-                $('li.deleted .content:contains("פוסט זה נמחק"), [component="post"].deleted').closest('li.deleted, [component="post"]').hide();
-            } catch (_) {}
-        }
-
-        document.querySelectorAll('[component="post"].deleted, li.deleted, .post-row.deleted').forEach(el => {
-            el.style.setProperty('display', 'none', 'important');
-        });
-    }
-
-    hideDeletedPosts();
-
-    if (typeof $ !== 'undefined') {
-        $(window).on('action:posts.loaded action:topic.loaded action:ajaxify.end', hideDeletedPosts);
-    }
-
-    const observer = new MutationObserver(hideDeletedPosts);
-    observer.observe(document.body || document.documentElement, {
-        childList: true,
-        subtree: true
-    });
 })();
 /* SOURCE_END: הסתרת פוסטים מחוקים.txt */
         }
@@ -29330,7 +29299,8 @@
     {
         id: "peer-detection",
         name: "מתמחים טופ - זיהוי הדדי בין משתמשי הסקריפט",
-        description: "מזהה ומציג אינדיקטור על משתמשים אחרים בפורום שמתקינים ומשתמשים בסקריפט NodeBB Unified",
+        title: "תג Unified ליד שם הכותב",
+        description: "מוסיף סימן נסתר לטקסט בשליחת טפסים ובהקשת Enter בצ׳אט. כשמזוהה הסימן מחוץ לציטוט, מוצג תג Unified ליד הכותב. לתג הסגול שעל התמונה יש מתג נפרד בחיווי הנוכחות.",
         category: "קהילה ואינטראקציה",
         originalFile: "זיהוי הדדי בין משתמשים.txt",
         version: "1.0.0",
@@ -29343,8 +29313,8 @@
         storageKeys: ["mitmachim_peer_detection_enabled_v1"],
         sourceSha256: "",
         originalBodySha256: "",
-        embeddedBodySha256: "",
-        mergeChanges: [],
+        embeddedBodySha256: "0c52276efc6bfbcdeaa2ad5d601ad193a1f4e15004254a78a689151d33f24d19",
+        mergeChanges: ["החרגת השלמות ואימוג׳ים","שמירת טבלאות Markdown"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -29401,28 +29371,27 @@
 
     const detectedUids = new Set();
 
-    function attachFingerprintListeners() {
-        document.addEventListener('submit', function (event) {
-            const form = event.target;
-            if (!(form instanceof HTMLElement)) return;
+    function markTextarea(textarea) {
+        const text = textarea.value;
+        if (!text.trim() || text.includes(CONFIG.fingerprint)) return;
+        if (/^ {0,3}\|(?!\|).*\|\s*$/m.test(text)) return;
+        // Keep a trailing emoji, mention or link intact for NodeBB's parser.
+        if (/(?:[:：][^\s:]+:|@\S+|https?:\/\/\S+)\s*$/iu.test(text)) return;
+        textarea.value = text + CONFIG.fingerprint;
+    }
 
-            const textareas = form.querySelectorAll('textarea');
-            textareas.forEach(textarea => {
-                if (textarea.value && !textarea.value.includes(CONFIG.fingerprint)) {
-                    textarea.value = textarea.value + CONFIG.fingerprint;
-                }
-            });
+    function attachFingerprintListeners() {
+        document.addEventListener('submit', event => {
+            if (event.target instanceof HTMLFormElement) {
+                event.target.querySelectorAll('textarea.write, textarea[component="composer/input"], textarea[component="chat/input"], .chat-input textarea').forEach(markTextarea);
+            }
         }, true);
 
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Enter' && !event.shiftKey) {
-                const textarea = event.target;
-                if (textarea instanceof HTMLTextAreaElement && textarea.matches('[component="chat/input"], .chat-input textarea')) {
-                    if (textarea.value && !textarea.value.includes(CONFIG.fingerprint)) {
-                        textarea.value = textarea.value + CONFIG.fingerprint;
-                    }
-                }
-            }
+        document.addEventListener('keydown', event => {
+            const field = event.target;
+            if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.defaultPrevented) return;
+            if (!(field instanceof HTMLTextAreaElement) || !field.matches('[component="chat/input"], .chat-input textarea')) return;
+            if (!chatSuggestionsOpen(field)) markTextarea(field);
         }, true);
     }
 
@@ -29528,7 +29497,8 @@
     {
         id: "last-post-preview",
         name: "מתמחים טופ - תצוגה מקדימה לפוסטים אחרונים",
-        description: "מציג חלונית תצוגה מקדימה עם תוכן הפוסט האחרון בעת רחיפה על הקישור לפוסט האחרון ברשימת הנושאים",
+        title: "תצוגה מקדימה של הפוסט האחרון",
+        description: "ברשימת הנושאים, הצבעה על הקישור לפוסט האחרון מציגה חלונית עם תוכנו. כך אפשר לקרוא את העדכון בלי לפתוח את הנושא.",
         category: "תוכן ופוסטים",
         originalFile: "תצוגה מקדימה פוסט אחרון.txt",
         version: "1.0.0",
@@ -29541,8 +29511,8 @@
         storageKeys: ["mitmachim_last_post_preview_enabled_v1"],
         sourceSha256: "",
         originalBodySha256: "",
-        embeddedBodySha256: "",
-        mergeChanges: [],
+        embeddedBodySha256: "64cbd30926e099358899da8a63f76a542a97f2f70707fa6dba4758ac2f94f9a3",
+        mergeChanges: ["מיקום וסגירה של התצוגה המקדימה"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -29573,13 +29543,14 @@
         popoverEl = document.createElement('div');
         popoverEl.className = 'mt-last-post-popover';
         popoverEl.style.cssText = `
-            position: absolute;
+            position: fixed;
             z-index: 99999;
+            box-sizing: border-box;
             width: min(360px, 90vw);
             padding: 12px 14px;
-            background: #ffffff;
-            color: #1e293b;
-            border: 1px solid #cbd5e1;
+            background: var(--bs-body-bg, #ffffff);
+            color: var(--bs-body-color, #1e293b);
+            border: 1px solid var(--bs-border-color, #cbd5e1);
             border-radius: 12px;
             box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2);
             font-size: 13px;
@@ -29592,40 +29563,52 @@
         return popoverEl;
     }
 
-    function showPopover(anchor, text, author) {
+    const teaserSelector = '[component="topic/teaser"], .teaser, [component="category/posts"] a, a[href*="/post/"]';
+
+    function showPopover(anchor, text) {
         const pop = createPopover();
-        pop.innerHTML = `
-            <div style="font-weight: 700; color: #0f172a; margin-bottom: 4px; display: flex; justify-content: space-between;">
-                <span>תצוגה מקדימה לפוסט האחרון</span>
-                ${author ? `<span style="color:#0d6efd; font-weight: 600;">${author}</span>` : ''}
-            </div>
-            <div style="color: #475569; line-height: 1.45; max-height: 120px; overflow: hidden;">${text}</div>
-        `;
+        const title = document.createElement('strong');
+        title.textContent = 'תצוגה מקדימה לפוסט האחרון';
+        const body = document.createElement('div');
+        body.style.cssText = 'margin-top:5px;max-height:120px;overflow:hidden;overflow-wrap:anywhere;';
+        body.textContent = text;
+        pop.replaceChildren(title, body);
 
         const rect = anchor.getBoundingClientRect();
         pop.style.display = 'block';
-        pop.style.top = (window.scrollY + rect.bottom + 8) + 'px';
-        pop.style.left = Math.max(10, window.scrollX + rect.left) + 'px';
+        const left = Math.max(8, Math.min(rect.left, document.documentElement.clientWidth - pop.offsetWidth - 8));
+        const top = rect.bottom + 8 + pop.offsetHeight <= window.innerHeight
+            ? rect.bottom + 8
+            : Math.max(8, rect.top - pop.offsetHeight - 8);
+        pop.style.top = top + 'px';
+        pop.style.left = left + 'px';
     }
 
     function hidePopover() {
-        if (popoverEl) popoverEl.style.display = 'none';
+        if (popoverEl && popoverEl.style.display !== 'none') popoverEl.style.display = 'none';
     }
 
-    document.addEventListener('mouseover', function (event) {
-        const target = event.target?.closest?.('[component="topic/teaser"], .teaser, a[href*="/post/"], [component="category/posts"] a');
-        if (!target) return;
-
-        const previewText = target.textContent?.trim() || '';
-        if (previewText.length > 5) {
-            showPopover(target, previewText, '');
+    document.addEventListener('mouseover', event => {
+        const target = event.target?.closest?.(teaserSelector);
+        const text = target?.textContent?.trim();
+        if (!text || text.length <= 5) {
+            hidePopover();
+        } else if (!target.contains(event.relatedTarget)) {
+            showPopover(target, text);
         }
     });
-
-    document.addEventListener('mouseout', function (event) {
-        if (event.target?.closest?.('[component="topic/teaser"], .teaser, a[href*="/post/"], [component="category/posts"] a')) {
-            hidePopover();
-        }
+    document.addEventListener('mouseout', event => {
+        const target = event.target?.closest?.(teaserSelector);
+        if (target && !target.contains(event.relatedTarget)) hidePopover();
+    });
+    window.addEventListener('scroll', hidePopover, true);
+    window.addEventListener('blur', hidePopover);
+    window.addEventListener('popstate', hidePopover);
+    window.addEventListener('action:ajaxify.end', hidePopover);
+    document.addEventListener('ajaxify.end', hidePopover);
+    document.addEventListener('click', hidePopover, true);
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') hidePopover();
     });
 })();
 /* SOURCE_END: תצוגה מקדימה פוסט אחרון.txt */
@@ -29635,7 +29618,8 @@
     {
         id: "profile-last-seen",
         name: "מתמחים טופ - זמן חיבור אחרון בפרופיל",
-        description: "מציג את תאריך וזמן החיבור האחרון של המשתמש בחלונית הפרופיל ובכרטיסי משתמש",
+        title: "זמן חיבור אחרון",
+        description: "מציג בכרטיס המשתמש ובחלונית הפרופיל מתי המשתמש נראה לאחרונה, כאשר המידע זמין בפורום. אפשר לסגור כרטיס צף עם Esc כשמנגנון הסגירה של הפורום זמין. בפרופיל יוצג גם חיווי הרחקה אם הפורום מדווח עליה.",
         category: "ממשק ותצוגה",
         originalFile: "זמן חיבור אחרון בפרופיל.txt",
         version: "1.0.0",
@@ -29648,8 +29632,8 @@
         storageKeys: ["mitmachim_profile_last_seen_enabled_v1"],
         sourceSha256: "",
         originalBodySha256: "",
-        embeddedBodySha256: "",
-        mergeChanges: [],
+        embeddedBodySha256: "a538988ca334186ccf83db701c12505c469a14c492e71b0744921eec75b1f942",
+        mergeChanges: ["רענון חיבור אחרון וחיווי הרחקה בפרופיל", "סגירה עם Esc גם ממיקוד בתפריט סגור, איפוס הכרטיס דרך פעולת הסגירה של הפורום וניקוי הפניות נגישות לכרטיס שהוסר, איחוד בקשות וסריקה ממוקדת"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -29692,18 +29676,31 @@
         return date.toLocaleDateString('he-IL');
     }
 
+    const pending = new Map();
     async function fetchLastSeen(uid, userslug) {
-        const cacheKey = uid || userslug;
-        if (cache.has(cacheKey)) return cache.get(cacheKey);
+        const cacheKey = uid ? 'uid:' + uid : 'slug:' + userslug;
+        const cached = cache.get(cacheKey);
+        if (cached && Date.now() - cached.fetched < 60000) return formatTimeAgo(cached.timestamp);
+        if (pending.has(cacheKey)) return pending.get(cacheKey);
 
+        const request = requestLastSeen(uid, userslug, cacheKey);
+        pending.set(cacheKey, request);
+        try {
+            return await request;
+        } finally {
+            pending.delete(cacheKey);
+        }
+    }
+
+    async function requestLastSeen(uid, userslug, cacheKey) {
         try {
             const url = uid ? `${location.origin}/api/user/uid/${uid}` : `${location.origin}/api/user/${userslug}`;
             const res = await fetch(url);
             if (!res.ok) return null;
             const data = await res.json();
-            const timeStr = formatTimeAgo(data.lastonlineISO || data.lastonline);
-            cache.set(cacheKey, timeStr);
-            return timeStr;
+            const timestamp = data.lastonlineISO || data.lastonline;
+            cache.set(cacheKey, { timestamp, fetched: Date.now() });
+            return formatTimeAgo(timestamp);
         } catch (_) {
             return null;
         }
@@ -29711,8 +29708,6 @@
 
     async function enhanceUserPopover(popover) {
         if (popover.hasAttribute('data-mt-lastseen-processed')) return;
-        popover.setAttribute('data-mt-lastseen-processed', 'true');
-
         let uid = popover.getAttribute('data-uid');
         let userslug = '';
 
@@ -29730,33 +29725,535 @@
         const targetContainer = popover.querySelector('.user-card-body, .popover-body, .profile-card, .status, [component="user/card"]') || popover;
         if (targetContainer.querySelector('.mt-popover-lastseen')) return;
 
+        popover.setAttribute('data-mt-lastseen-processed', 'true');
         const lastSeenText = await fetchLastSeen(uid, userslug);
-        if (!lastSeenText) return;
+        if (!lastSeenText || !targetContainer.isConnected) {
+            popover.removeAttribute('data-mt-lastseen-processed');
+            return;
+        }
 
         const el = document.createElement('div');
         el.className = 'mt-popover-lastseen';
-        el.style.cssText = 'font-size:0.8rem; color:#64748b; margin-top:6px; padding-top:6px; border-top:1px dashed #e2e8f0; direction:rtl; text-align:start;';
-        el.innerHTML = `🕒 נראה לאחרונה: <span style="font-weight:600; color:#0f172a;">${lastSeenText}</span>`;
+        el.style.cssText = 'font-size:0.8rem; color:var(--bs-secondary-color, inherit); margin-top:6px; padding-top:6px; border-top:1px dashed var(--bs-border-color, #e2e8f0); direction:rtl; text-align:start;';
+        el.innerHTML = `🕒 נראה לאחרונה: <span style="font-weight:600; color:var(--bs-body-color, inherit);">${lastSeenText}</span>`;
 
         targetContainer.appendChild(el);
     }
 
+    function updateProfileBan() {
+        const data = window.ajaxify?.data;
+        const badge = document.getElementById('mt-profile-banned');
+        const slug = location.pathname.match(/\/user\/([^/]+)/)?.[1];
+        const banned = [true, 1, '1'].includes(data?.banned);
+        const profile = slug && data?.userslug && (slug === data.userslug || slug === encodeURIComponent(data.userslug));
+        const heading = profile && banned && document.querySelector(
+            '[component="account/username"], .account h1, .account .fullname, .account-header h1, [component="account/header"] h2, [component="account/profile"] h1'
+        );
+        if (!heading || heading.querySelector('.banned, [component="user/banned"]')) {
+            badge?.remove();
+            return;
+        }
+        if (heading.contains(badge)) return;
+        badge?.remove();
+        const label = document.createElement('span');
+        label.id = 'mt-profile-banned';
+        label.className = 'badge text-bg-danger ms-2';
+        label.textContent = 'משתמש מורחק';
+        heading.appendChild(label);
+    }
+
+    // Prefer the forum card lifecycle over hiding only its Bootstrap view.
+    function dismissUserCard(event) {
+        if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing ||
+            event.target.closest?.('input, textarea, select, [contenteditable="true"]') ||
+            document.querySelector('.modal.show, .dropdown-menu.show, .offcanvas.show, dialog[open]')) return;
+
+        for (const card of document.querySelectorAll('.popover.show[id]')) {
+            if (!card.querySelector('a[href*="/user/"]')) continue;
+            const trigger = document.querySelector('[aria-describedby~="' + CSS.escape(card.id) + '"]');
+            if (!trigger) continue;
+            // The forum stores the active anchor outside Bootstrap. Only its
+            // namespaced close handler clears that reference for the next hover.
+            // triggerHandler neither bubbles nor performs a native click.
+            const jq = window.jQuery || window.$;
+            if (card.querySelector('.profile-card') && jq?.fn?.triggerHandler) {
+                jq(document.documentElement).triggerHandler('click.card');
+                if (!card.isConnected || !card.classList.contains('show')) return;
+            }
+
+            const Popover = window.bootstrap?.Popover || jq?.fn?.popover?.Constructor;
+            const instance = Popover?.getInstance?.(trigger) || (jq?.fn?.jquery && jq(trigger).data('bs.popover'));
+            if (instance) {
+                instance.hide();
+                return;
+            }
+        }
+    }
+
+    // Bootstrap handles dropdown keys during document capture, even when the
+    // focused menu is closed. Check earlier without consuming the key.
+    window.addEventListener('keydown', dismissUserCard, true);
+
+    // The forum disposes profile popovers directly, leaving their ID on the
+    // avatar. Preserve other descriptions and any replacement card.
+    function clearRemovedCardReference(card) {
+        if (card.nodeType !== Node.ELEMENT_NODE || !card.id || card.isConnected ||
+            !card.matches('.popover') || !card.querySelector('.profile-card') ||
+            document.getElementById(card.id)) return;
+
+        const selector = 'a[aria-describedby~="' + CSS.escape(card.id) + '"]';
+        for (const link of document.querySelectorAll(selector)) {
+            const ids = link.getAttribute('aria-describedby').split(/\s+/).filter(id => id && id !== card.id);
+            if (ids.length) link.setAttribute('aria-describedby', ids.join(' '));
+            else link.removeAttribute('aria-describedby');
+        }
+    }
+
+    const cardSelector = '[component="user/card"], .user-card, .popover';
     function scanPopovers() {
-        const popovers = document.querySelectorAll('[component="user/card"], .user-card, .popover');
-        popovers.forEach(enhanceUserPopover);
+        updateProfileBan();
+        document.querySelectorAll(cardSelector).forEach(enhanceUserPopover);
     }
 
     scanPopovers();
-
-    const observer = new MutationObserver(scanPopovers);
+    window.addEventListener('action:ajaxify.end', scanPopovers);
+    const observer = new MutationObserver(records => {
+        if (location.pathname.includes('/user/') || document.getElementById('mt-profile-banned')) {
+            updateProfileBan();
+        }
+        const cards = new Set();
+        for (const record of records) {
+            for (const node of record.removedNodes) clearRemovedCardReference(node);
+            for (const node of record.addedNodes) {
+                if (node.nodeType !== Node.ELEMENT_NODE) continue;
+                const card = node.closest(cardSelector);
+                if (card) cards.add(card);
+                node.querySelectorAll(cardSelector).forEach(item => cards.add(item));
+            }
+        }
+        cards.forEach(card => {
+            if (card.isConnected) enhanceUserPopover(card);
+        });
+    });
     observer.observe(document.body || document.documentElement, { childList: true, subtree: true });
 })();
 /* SOURCE_END: זמן חיבור אחרון בפרופיל.txt */
         }
+    },
+    {
+        id: "mitmachim-roadmap",
+        name: "מתמחים טופ - מעקב פיתוח",
+        title: "מעקב פיתוח",
+        description: "בעורך הפוסט לוחצים על ״מעקב פיתוח״ או על Alt+Shift+M כדי ליצור ולעדכן טבלת שיפורים ותקלות. בקריאה אפשר לחפש ולסנן לפי מצב. אם הסקריפט העצמאי פעיל, הטבלאות ימשיכו לפעול גם אחרי כיבוי המודול.",
+        category: "ממשק ותצוגה",
+        originalFile: "Mitmachim-Roadmap/Mitmachim-Roadmap.user.js",
+        version: "1.1.2",
+        author: "moishyf",
+        runAt: "document-idle",
+        matches: ["https://mitmachim.top/*", "https://www.mitmachim.top/*"],
+        noframes: true,
+        enabledByDefault: true,
+        requiresReload: true,
+        storageKeys: [],
+        sourceSha256: "9029637ab74a8d35e5446258aad70977c428e167b0e33fbdf2c91802d21dfdb1",
+        originalBodySha256: "394509bdfe88586c2dbbcfa68ebfda632051a56a5c5db609e816cec8cc59b767",
+        embeddedBodySha256: "394509bdfe88586c2dbbcfa68ebfda632051a56a5c5db609e816cec8cc59b767",
+        mergeChanges: [],
+        factory: function () {
+/* SOURCE_START: Mitmachim-Roadmap/Mitmachim-Roadmap.user.js */
+(() => {
+'use strict';
+const fields = ['שיפור או תקלה','מצב','גרסה','אחראי','צפי','מקור'];
+const states = ['💡 הוצע','📌 מתוכנן','🔧 בעבודה','🧪 בבדיקה','✅ הושלם','⏸️ בהמתנה','✖️ נדחה'];
+const marks = ['◇','□','◐','◎','✓','Ⅱ','×'];
+const minimal = states.map((s,i)=>marks[i]+s.slice(s.indexOf(' ')));
+const styleKey = 'mtr.icons.v1';
+const colors = ['#7252b5','#2268b3','#ac5700','#087580','#12805b','#656e80','#b04049'];
+const empty = () => ['',states[0],'','','',''];
+const node = (tag, text='', cls='') => {
+  const el=document.createElement(tag);
+  if(text) el.textContent=text;
+  if(cls) el.className=cls;
+  return el;
+};
+function button(label,act,cls=''){
+  const b=node('button',label,cls);
+  b.type='button';
+  b.onclick=e=>{e.preventDefault();e.stopPropagation();act()};
+  return b;
+}
+function link(value){
+  let v=value.trim();
+  if(/^\d+$/.test(v)) v='https://mitmachim.top/post/'+v;
+  if(!/^https?:\/\//i.test(v)) return '';
+  try{
+    const u=new URL(v);
+    if(u.username||u.password) return '';
+    return u.href.replace(/[()|\[\]\\]/g,c=>encodeURIComponent(c).replace('(','%28').replace(')','%29'));
+  }catch{return ''}
+}
+const encode = s=>s.trim().replace(/[&|<>*_`\[\]~\\@]/g,c=>'&#'+c.charCodeAt(0)+';');
+const decode = s=>s.replace(/&#(\d{1,5});/g,(_,code)=>String.fromCharCode(+code));
+function markdown(rows,cols){
+  const line=values=>'| '+values.join(' | ')+' |';
+  return [line(cols.map(i=>fields[i])),line(cols.map(()=>'---:')),
+    ...rows.map(r=>line(cols.map(i=>i===5&&r[i].trim()?'[תגובה]('+link(r[i])+')':encode(r[i]))))].join('\n');
+}
+function findTables(text){
+  const lines=text.split('\n'), list=[];
+  let pos=0,fence='';
+  const split=s=>s.trim().slice(1,-1).split('|').map(x=>x.trim());
+  for(let j=0;j<lines.length;j++){
+    const l=lines[j], start=pos;
+    pos+=l.length+1;
+    const f=l.match(/^ {0,3}(`{3,}|~{3,})/);
+    if(f){if(!fence) fence=f[1];else if(f[1].startsWith(fence)&&!l.trim().slice(f[1].length)) fence='';continue}
+    if(fence||!/^ {0,3}\|\s*שיפור או תקלה\s*\|\s*מצב\s*\|/.test(l)) continue;
+    const cols=split(l).map(x=>fields.indexOf(x));
+    const sep=split(lines[j+1]||'');
+    let error=!l.trim().endsWith('|')||cols.some((v,k)=>v<0||(k&&v<=cols[k-1]))||sep.length!==cols.length||sep.some(x=>!/^:?-{3,}:?$/.test(x));
+    const rows=[];
+    let end=start+l.length+1+(lines[j+1]||'').length;
+    for(let k=j+2;k<lines.length&&lines[k].trim();k++){
+      const s=lines[k], values=split(s), row=empty();
+      if(!/^\s*\|.*\|\s*$/.test(s)||values.length!==cols.length){error=true;break}
+      cols.forEach((i,n)=>{
+        const val=values[n];
+        if(i===5&&val){
+          const m=val.match(/^\[תגובה\]\((.+)\)$/);
+          if(!m||!link(m[1])) error=true;
+          else row[i]=m[1];
+        }else row[i]=decode(val);
+      });
+      const index=minimal.indexOf(row[1]);
+      if(index>=0) row[1]=states[index];
+      else if(!states.includes(row[1])) error=true;
+      rows.push(row);
+      end+=s.length+1;
+    }
+    list.push({start,end,rows,cols,error,emoji:states.includes(split(lines[j+2]||'')[1])});
+  }
+  return list;
+}
+const css=`
+.mtr-launch{display:inline-flex!important;align-items:center;gap:5px;color:inherit;background:transparent;font:inherit;font-size:14px;border:none;border-radius:5px;cursor:pointer;padding:5px 8px;white-space:nowrap}
+.mtr-launch:hover,.mtr-launch:focus-visible{background:#13877820;color:#128476}
+.mtr-read{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 6px;direction:rtl;font-size:14px}
+.mtr-read select,.mtr-read input{font:inherit;max-width:155px;color:inherit;background:transparent;border:1px solid #8997ab80;border-radius:6px;padding:4px 8px}
+.mtr-read option{color:CanvasText;background:Canvas}
+.mtr-table th,.mtr-table td{text-align:right!important;vertical-align:middle!important}
+.mtr-table tr[hidden]{display:none!important}
+.mtr-table td:nth-child(2){white-space:nowrap;color:var(--tone);font-weight:600;background:color-mix(in srgb,var(--tone) 9%,transparent)}
+@media(prefers-color-scheme:dark){.mtr-table td:nth-child(2){color:color-mix(in srgb,var(--tone) 50%,white)}}
+`;
+// Both installations share the DOM even in separate userscript sandboxes.
+// Standalone 1.1.0 has no marker but installs its stylesheet before scanning.
+const page = document.documentElement;
+const previewSelector='[component="post/parent/content"]';
+function protectSearch(query){
+  query.autocomplete='off';
+  query.setAttribute('data-1p-ignore','true');
+  query.setAttribute('data-lpignore','true');
+  let typed='';
+  function restore(){
+    if(query.value===typed) return;
+    query.value=typed;
+    query.oninput?.();
+  }
+  query.addEventListener('input',()=>{
+    if(document.activeElement===query && !query.matches(':autofill')) typed=query.value;
+    else query.value=typed;
+  },true);
+  query.addEventListener('focus',restore);
+  query.addEventListener('change',restore);
+  if(query.value) restore();
+}
+
+// Older standalone versions can win the startup race and own all table controls.
+function guardLegacyBars(){
+  const selector='.mtr-read > input[type="search"]';
+  function guard(query){
+    const bar=query.parentElement;
+    if(bar.closest(previewSelector)){
+      const table=bar.nextElementSibling;
+      if(table?.matches('table.mtr-table')){
+        for(const row of table.querySelectorAll('tbody tr')) row.hidden=false;
+        bar.remove();
+      }
+    }else if(!query.hasAttribute('autocomplete')) protectSearch(query);
+  }
+  document.querySelectorAll(selector).forEach(guard);
+  new MutationObserver(records=>{
+    for(const record of records) for(const n of record.addedNodes){
+      if(n.nodeType!==1 || !n.isConnected) continue;
+      if(n.matches(selector)) guard(n);
+      else n.querySelectorAll(selector).forEach(guard);
+    }
+  }).observe(document.body,{childList:true,subtree:true});
+}
+if(page.hasAttribute('data-mtr-search-guard')) return;
+page.setAttribute('data-mtr-search-guard','1');
+if (page.hasAttribute('data-mtr-active') || Array.from(document.head.querySelectorAll('style')).some(
+  style => style.textContent.includes('.mtr-launch') && style.textContent.includes('.mtr-read')
+)){
+  guardLegacyBars();
+  return;
+}
+page.setAttribute('data-mtr-active', '1');
+document.head.append(node('style',css));
+const editorCSS=`
+*{box-sizing:border-box}
+dialog{--paper:#fff;--ink:#20364c;--soft:#f3f6f9;--line:#dae3ea;--muted:#556b7d;--accent:#087567;
+color:var(--ink);background:var(--paper);font:15px/1.5 Arial,sans-serif;border:0;border-radius:17px;width:min(1080px,96vw);max-width:none;max-height:92dvh;padding:0;box-shadow:0 24px 95px #06193445;direction:rtl;text-align:right}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#10233985;backdrop-filter:blur(3px)}
+header,footer,nav,section,.actions,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+header,footer{padding:16px 22px;justify-content:space-between}
+header{border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line)}
+h2{margin:0;font-size:22px;letter-spacing:-.5px}
+small{color:var(--muted);font-size:14px}
+main{overflow:auto;padding:16px 22px;min-height:100px}
+nav{margin-bottom:16px}
+input,select,button{color:inherit;font:inherit;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0}
+input:not([type=checkbox]),select{width:100%}
+button,label{cursor:pointer}
+button:hover{background:var(--soft);border-color:var(--accent)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.primary,.primary:hover{background:var(--accent);color:white;border-color:transparent;padding:9px 20px;font-weight:bold}
+label{display:flex;align-items:center;gap:4px}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+section{padding:12px 0;border-top:1px solid var(--line);align-items:end}
+section label{display:grid;flex:1 1 85px;font-size:13px;color:var(--muted);min-width:0}
+section label:first-child{flex:3 1 205px}
+section label:nth-child(2){flex:1 1 139px}
+section input,section select{color:var(--ink);font-size:15px;height:39px}
+section select{background:color-mix(in srgb,var(--tone) 9%,var(--paper));border-color:color-mix(in srgb,var(--tone) 42%,var(--line))}
+.actions{gap:4px}
+.actions button{padding:6px;width:33px;height:39px}
+.actions button:last-child,.error{color:#ce4953}
+.bar{padding:11px 0;justify-content:space-between}
+figure{margin:10px 0;overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;text-align:right;overflow-wrap:anywhere;min-width:78px}
+th{background:var(--soft);color:var(--muted)}
+td{border-top:1px solid var(--line)}
+td:nth-child(2){white-space:nowrap}
+a{color:var(--accent)}
+progress{accent-color:var(--accent);height:10px;width:115px}
+@media(max-width:640px){header,footer,main{padding:11px}section label:first-child{flex-basis:100%}section{gap:6px}h2{font-size:19px}header small{display:none}footer button{padding:6px!important}nav{gap:5px}}
+@media(prefers-color-scheme:dark){dialog{color-scheme:dark;--paper:#1b2632;--ink:#e4edf6;--soft:#263645;--line:#405167;--muted:#becbd8;--accent:#148778}a{color:#62dfcc}}
+`;
+function openEditor(area){
+  const original=area.value, cursor=area.selectionStart;
+  const tables=findTables(original);
+  const current=tables.find(t=>cursor>=t.start&&cursor<=t.end);
+  if(tables.length>1&&!current) return alert('יש כמה טבלאות. מקמו את הסמן בתוך הטבלה לעריכה ולחצו שוב.');
+  const found=current||tables[0];
+  if(found?.error) return alert('מבנה הטבלה או אחד המצבים השתנו. כדי למנוע אובדן מידע, יש לתקן את הטבלה ידנית לפני העריכה.');
+  const rows=found?.rows.length?found.rows:[empty()];
+  const visible=new Set(found?.cols||[0,1,2]);
+  const cols=()=>fields.map((_,i)=>i).filter(i=>visible.has(i));
+  const host=node('div'),root=host.attachShadow({mode:'open'}),d=node('dialog');
+  document.body.append(host);
+  root.append(node('style',editorCSS),d);
+  d.setAttribute('aria-label','מעקב פיתוח');
+  const head=node('header'), title=node('div'),main=node('main'),nav=node('nav'),body=node('div'),bar=node('div','','bar'),preview=node('figure'),foot=node('footer'),msg=node('small'),summary=node('div','','bar');
+  title.append(node('h2','מעקב פיתוח'),node('small','שיפורים ותקלות בפוסט אחד · הפרסום דרך הפורום'));
+  const styleLabel=node('label','סמלי מצב'), icons=node('select');
+  icons.append(node('option','מינימליסטיים'),node('option','אימוג׳ים'));
+  icons.style.width='auto';
+  let preferred=false;
+  try{preferred=localStorage.getItem(styleKey)==='emoji'}catch{}
+  icons.selectedIndex=Number(found?.emoji??preferred);
+  const display=s=>icons.selectedIndex?s:minimal[states.indexOf(s)];
+  icons.onchange=()=>render();
+  styleLabel.append(icons);nav.append(styleLabel);
+  const initial=JSON.stringify([rows,cols(),icons.selectedIndex]);
+  function cancel(){
+    if(initial===JSON.stringify([rows,cols(),icons.selectedIndex])||confirm('לסגור ולוותר על השינויים בטבלה?')) d.close();
+  }
+  head.append(title,button('סגירה ×',cancel));
+  d.oncancel=e=>{e.preventDefault();cancel()};
+  d.onclose=()=>host.remove();
+  nav.append(node('strong','עמודות נוספות'));
+  for(let i=2;i<fields.length;i++){
+    const label=node('label'),box=node('input');
+    box.type='checkbox';box.checked=visible.has(i);
+    box.onchange=()=>{
+      if(!box.checked&&rows.some(r=>r[i].trim())&&!confirm('הסרת העמודה תמחק את תוכנה מהפוסט בעת העדכון. להמשיך?')){box.checked=true;return}
+      if(box.checked) visible.add(i);else visible.delete(i);
+      render();
+    };
+    label.append(box,fields[i]);nav.append(label);
+  }
+  function update(){
+    msg.textContent='';
+    const table=node('table'),headers=table.createTHead().insertRow();
+    for(const i of cols()) headers.append(node('th',fields[i]));
+    const tbody=table.createTBody();
+    for(const r of rows){
+      const tr=tbody.insertRow();
+      for(const i of cols()){
+        const td=tr.insertCell();
+        if(i===5&&link(r[i])){
+          const a=node('a','תגובה ↗');a.href=link(r[i]);a.target='_blank';a.rel='noopener noreferrer';td.append(a);
+        }else td.textContent=i===1?display(r[i]):r[i].trim()||'—';
+      }
+    }
+    const progress=node('progress'),done=rows.filter(r=>r[1]===states[4]).length;
+    progress.max=rows.length;progress.value=done;
+    progress.setAttribute('aria-label','התקדמות');
+    summary.replaceChildren(node('strong','תצוגה מקדימה'),node('small',done+' מתוך '+rows.length+' הושלמו'),progress);
+    preview.replaceChildren(table);
+  }
+  let removed;
+  const undo=button('ביטול מחיקה',()=>{
+    if(removed.only&&rows.length===1&&JSON.stringify(rows[0])===JSON.stringify(empty())) rows.pop();
+    rows.splice(removed.k,0,removed.r);removed=null;render();
+  });
+  function render(){
+    body.replaceChildren();undo.hidden=!removed;
+    rows.forEach((r,k)=>{
+      const line=node('section');
+      for(const i of cols()){
+        const label=node('label',fields[i]),input=node(i===1?'select':'input');
+        if(i===1) for(const s of states) input.append(new Option(display(s),s));
+        input.value=r[i];
+        if(i!==1){
+          input.placeholder=['למשל, ייצוא לאקסל','','1.2.0','שם','שבוע הבא','קישור או מס׳ פוסט'][i];
+          input.dir=i===2?'ltr':'auto';
+        }
+        const paint=()=>input.style.setProperty('--tone',colors[states.indexOf(r[1])]);
+        if(i===1) paint();
+        input.oninput=()=>{r[i]=input.value;if(i===1)paint();update()};
+        label.append(input);line.append(label);
+      }
+      const actions=node('div','','actions');
+      for(const [symbol,delta,name] of [['↑',-1,'העלאה'],['↓',1,'הורדה'],['×',0,'מחיקה']]){
+        const b=button(symbol,()=>{
+          rows.splice(k,1);
+          if(delta) rows.splice(k+delta,0,r);
+          else {removed={k,r,only:!rows.length};if(!rows.length) rows.push(empty())}
+          render();
+        });
+        b.title=name+' של שורה '+(k+1);b.setAttribute('aria-label',b.title);
+        b.disabled=k+delta<0||k+delta>=rows.length;
+        actions.append(b);
+      }
+      line.append(actions);body.append(line);
+    });
+    update();
+  }
+  function add(){
+    rows.push(empty());render();body.lastChild.querySelector('input').focus();
+  }
+  bar.append(button('＋ הוספת שורה',add),undo);
+  function fail(text,el){msg.className='error';msg.textContent=text;el?.focus()}
+  function save(){
+    for(const [k,r] of rows.entries()){
+      const line=body.children[k];
+      if(!r[0].trim()) return fail('חסר תיאור בשורה '+(k+1),line.querySelector('input'));
+      if(visible.has(5)&&r[5].trim()&&!link(r[5])) return fail('הזינו קישור מלא או מספר פוסט בשורה '+(k+1),line.querySelector('label:last-of-type input'));
+    }
+    if(!area.isConnected||area.value!==original) return fail('תוכן הפוסט השתנה. סגרו ופתחו מחדש כדי לשמור על הטקסט הקיים.');
+    const start=found?.start??cursor,end=found?.end??cursor;
+    const md=markdown(rows.map(r=>r.map((v,i)=>i===1?display(v):v)),cols());
+    const left=original.slice(0,start),right=original.slice(end);
+    const pad=s=>!s||s.endsWith('\n\n')?'':s.endsWith('\n')?'\n':'\n\n';
+    const insert=found?md:pad(left)+md+(right.startsWith('\n\n')?'':right.startsWith('\n')?'\n':'\n\n');
+    if(area.maxLength>=0&&left.length+insert.length+right.length>area.maxLength) return fail('הטבלה תחרוג ממגבלת התווים בפוסט.');
+    if(!found||icons.selectedIndex!==Number(found.emoji)){
+      try{localStorage.setItem(styleKey,icons.selectedIndex?'emoji':'minimal')}catch{}
+    }
+    d.close();area.focus();area.setSelectionRange(start,end);
+    if(!document.execCommand?.('insertText',false,insert)&&area.value===original){
+      area.setRangeText(insert,start,end,'end');
+      area.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    area.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  msg.setAttribute('role','status');
+  foot.append(msg,button(found?'עדכון הטבלה בפוסט':'הוספה לפוסט',save,'primary'));
+  main.append(nav,body,bar,summary,preview);
+  d.append(head,main,foot);render();
+  d.onkeydown=e=>{
+    e.stopPropagation();
+    if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!e.isComposing){e.preventDefault();add()}
+  };
+  d.showModal();body.querySelector('input').focus();
+}
+function enhance(table){
+  if(table.closest(previewSelector)) return;
+  const heads=Array.from(table.querySelectorAll('thead th'),e=>e.textContent.trim());
+  if(heads[0]!==fields[0]||heads[1]!==fields[1]||!table.tBodies.length) return;
+  const rows=Array.from(table.tBodies[0].rows);
+  if(!rows.length||rows.some(r=>r.cells.length<2)) return;
+  table.classList.add('mtr-table');
+  const bar=node('div','','mtr-read'),query=node('input'),filter=node('select'),count=node('span');
+  query.type='search';query.placeholder='חיפוש בטבלה';
+  query.setAttribute('aria-label',query.placeholder);filter.setAttribute('aria-label','סינון לפי מצב');
+  filter.append(node('option','כל המצבים'));
+  const status=r=>r.cells[1].textContent.trim();
+  for(const s of new Set(rows.map(status))) filter.append(node('option',s));
+  rows.forEach(r=>r.cells[1].style.setProperty('--tone',colors[states.findIndex((s,i)=>minimal[i]===status(r)||s.endsWith(status(r)))]||'#63778a'));
+  function apply(){
+    for(const r of rows) r.hidden=!!((filter.selectedIndex&&status(r)!==filter.value)||!r.textContent.toLowerCase().includes(query.value.trim().toLowerCase()));
+    count.textContent=rows.filter(r=>!r.hidden).length+' מתוך '+rows.length;
+  }
+  protectSearch(query);
+  query.oninput=filter.onchange=apply;
+  bar.append(node('strong','מעקב פיתוח'),query,filter,count);apply();table.before(bar);
+}
+function scan(){
+  for(const area of document.querySelectorAll('.composer textarea.write, .composer textarea[component="composer/input"], [component="composer"] textarea.write, .composer .write-container textarea, textarea[component="composer/input"]')){
+    const wrapper=area.closest('.composer,[component="composer"]')||area.closest('form');
+    if(!wrapper) continue;
+    const toolbar=wrapper.querySelector('.formatting-group, .formatting-bar ul, [component="composer/formatting"] ul')||wrapper.querySelector('.formatting-bar,[component="composer/formatting"],.composer-toolbar');
+    const parent=toolbar||area.parentElement;
+    if(!parent) continue;
+    const old=wrapper.querySelector('[data-mtr-button]');
+    if(old?.parentElement===parent) continue;
+    old?.remove();
+    const b=button('מעקב פיתוח',()=>{
+      const target=wrapper.querySelector('textarea.write,textarea[component="composer/input"],.write-container textarea');
+      if(target) openEditor(target);
+    },'mtr-launch');
+    b.title='הוספה או עריכה של טבלת שיפורים ותקלות (Alt+Shift+M)';
+    b.onmousedown=e=>e.preventDefault();
+    const icon=node('i','','fa fa-table');icon.setAttribute('aria-hidden','true');b.prepend(icon);
+    const item=parent.matches('ul,ol')?node('li'):b;
+    if(item!==b) item.append(b);
+    item.dataset.mtrButton='1';
+    if(toolbar) toolbar.append(item);else area.before(item);
+  }
+  document.querySelectorAll('table:not(.mtr-table)').forEach(enhance);
+}
+document.addEventListener('keydown',e=>{
+  const area=e.target;
+  if(e.code!=='KeyM'||!e.altKey||!e.shiftKey||e.ctrlKey||e.metaKey||e.repeat||
+     !(area instanceof HTMLTextAreaElement)||area.readOnly||area.disabled||
+     !area.matches('textarea.write,textarea[component="composer/input"],.composer textarea,[component="composer"] textarea')) return;
+  if(e.defaultPrevented) return;
+  e.preventDefault();
+  // A later standalone 1.1.0 listener ignores defaultPrevented.
+  e.stopImmediatePropagation();
+  openEditor(area);
+},true);
+let scheduled=false;
+new MutationObserver(records=>{
+  if(scheduled||!records.some(r=>r.addedNodes.length||Array.from(r.removedNodes).some(n=>n.dataset?.mtrButton))) return;
+  scheduled=true;requestAnimationFrame(()=>{scheduled=false;scan()});
+}).observe(document.body,{childList:true,subtree:true});
+scan();
+})();
+/* SOURCE_END: Mitmachim-Roadmap/Mitmachim-Roadmap.user.js */
+        }
     }
     ];
 
-    const UNIFIED_VERSION = '2.0.0';
+    const UNIFIED_VERSION = '2.3.5';
     const MANAGER_STATE_KEY = 'nodebb-unified:manager-state:v1';
     const AUTOMATIC_BACKUP_KEY = 'nodebb-unified:automatic-backup:v1';
     const PANEL_HOST_ID = 'nodebb-unified-manager-host-v1';
@@ -29803,6 +30300,15 @@
         '__proto__',
         'prototype',
         'constructor'
+    ]);
+    // A backup must never transfer consent to edit old posts or replace this browser's scan state.
+    const LOCAL_PRESENCE_KEYS = new Set([
+        'nbbu_presence_cache_v2', 'nbbu_presence_cache_v1', 'nbbu_presence_meta_v1',
+        'nbbu_cleanup_choice_v1', 'nbbu_cleanup_done_v1', 'nbbu_cleanup_page_v1'
+    ]);
+    const PRESENCE_FLAGS = new Set([
+        'nbbu_presence_enabled_v1', 'nbbu_presence_users_filter',
+        'nbbu_presence_debug', 'nbbu_presence_strict_latest'
     ]);
     const KNOWN_GM_KEYS = new Set([
         MANAGER_STATE_KEY,
@@ -30574,18 +31080,22 @@
 
         return modules.filter(module => {
             const matchesCategory = category === 'הכול' || module.category === category;
-            const haystack = `${module.name} ${module.description} ${module.originalFile}`
+            const haystack = `${module.name} ${module.title} ${module.description} ${module.originalFile}`
                 .toLocaleLowerCase('he');
 
             return matchesCategory && (!search || haystack.includes(search));
         });
     }
 
+    function helpButton(id, title) {
+        return `<button type="button" class="help-button" aria-expanded="false"
+            aria-controls="help-${id}" aria-label="הסבר על ${escapeHtml(title)}">?</button>`;
+    }
+
     function renderModuleCard(module) {
         const moduleRuntime = runtime.get(module.id);
         const status = moduleStatus(module);
         const enabled = isModuleEnabled(module);
-        const available = isModuleAvailable(module);
         const diagnostic = managerState.panel.diagnostic;
         const commands = moduleRuntime.commands
             .map(
@@ -30625,15 +31135,15 @@
                 <div class="module-main">
                     <div class="module-copy">
                         <div class="module-heading">
-                            <h3>${escapeHtml(module.name)}</h3>
+                            <h3>${escapeHtml(module.title)}</h3>
                             <span class="status ${status.key}">${escapeHtml(status.text)}</span>
                         </div>
-                        <p>${escapeHtml(module.description)}</p>
                         <div class="module-meta">
                             <span>${escapeHtml(module.category)}</span>
                             <span>${escapeHtml(module.author || 'מחבר לא צוין')}</span>
                         </div>
                     </div>
+                    ${helpButton(module.id, module.title)}
                     <label class="switch" title="שינוי מצב המודול ייכנס לתוקף לאחר רענון">
                         <input
                             type="checkbox"
@@ -30641,9 +31151,10 @@
                             ${enabled ? 'checked' : ''}
                         >
                         <span class="switch-track" aria-hidden="true"></span>
-                        <span class="sr-only">הפעל או כבה את ${escapeHtml(module.name)}</span>
+                        <span class="sr-only">הפעל או כבה את ${escapeHtml(module.title)}</span>
                     </label>
                 </div>
+                <p class="help-text" id="help-${module.id}" hidden>${escapeHtml(module.description)}</p>
                 ${
                     commands
                         ? `<div class="original-commands"><span>פקודות מקוריות:</span>${commands}</div>`
@@ -30687,9 +31198,22 @@
             .join('');
 
         diagnosticToggle.checked = managerState.panel.diagnostic;
+        const expanded = moduleList.querySelector('.help-button[aria-expanded="true"]')?.getAttribute('aria-controls');
+        const focused = shadow.activeElement;
         moduleList.innerHTML = filtered.length
             ? filtered.map(renderModuleCard).join('')
             : '<div class="empty-state">לא נמצאו מודולים התואמים לחיפוש.</div>';
+
+        if (expanded) {
+            const button = moduleList.querySelector(`[aria-controls="${expanded}"]`);
+            if (button) {
+                setHelpOpen(shadow, button, true);
+                if (focused?.getAttribute('aria-controls') === expanded) button.focus({ preventScroll: true });
+            }
+        }
+        if (focused?.dataset.moduleToggle) {
+            moduleList.querySelector(`[data-module-toggle="${focused.dataset.moduleToggle}"]`)?.focus({ preventScroll: true });
+        }
 
         countBox.textContent = `${filtered.length} מתוך ${modules.length} מודולים`;
 
@@ -30707,6 +31231,23 @@
                 :host {
                     all: initial;
                     color-scheme: light dark;
+                    --surface: var(--bs-body-bg, light-dark(#fff, #192332));
+                    --canvas: var(--bs-tertiary-bg, light-dark(#f5f7fa, #111925));
+                    --ink: var(--bs-body-color, light-dark(#172033, #eff4fb));
+                    --muted: var(--bs-secondary-color, light-dark(#52627a, #b3c1d3));
+                    --line: var(--bs-border-color, light-dark(#dae1eb, #39495c));
+                    --accent: var(--bs-primary, #2563eb);
+                    --link: var(--bs-link-color, light-dark(#174ca7, #a5caff));
+                    --tint: color-mix(in srgb, var(--accent) 8%, var(--surface));
+                    accent-color: var(--accent);
+                }
+
+                :host-context([data-bs-theme="dark"]) { color-scheme: dark; }
+                :host-context([data-bs-theme="light"]) { color-scheme: light; }
+
+                :focus-visible, .switch input:focus-visible + .switch-track {
+                    outline: 2px solid var(--link);
+                    outline-offset: 2px;
                 }
 
                 *, *::before, *::after {
@@ -30735,17 +31276,18 @@
                     background: rgba(15, 23, 42, 0.58);
                     backdrop-filter: blur(3px);
                     direction: rtl;
-                    font-family: Arial, "Noto Sans Hebrew", sans-serif;
+                    font: 15px/1.5 var(--bs-body-font-family, system-ui, Arial, sans-serif);
+                    grid-template-columns: minmax(0, 1fr);
                 }
 
                 .panel {
-                    width: min(980px, 100%);
+                    width: min(900px, 100%);
                     max-height: min(880px, calc(100vh - 36px));
                     display: flex;
                     flex-direction: column;
                     overflow: hidden;
-                    color: #172033;
-                    background: #f8fafc;
+                    color: var(--ink);
+                    background: var(--canvas);
                     border: 1px solid rgba(148, 163, 184, 0.55);
                     border-radius: 18px;
                     box-shadow: 0 24px 70px rgba(15, 23, 42, 0.35);
@@ -30758,7 +31300,7 @@
                     gap: 20px;
                     padding: 20px 22px 16px;
                     color: #ffffff;
-                    background: linear-gradient(135deg, #1d4ed8, #4338ca);
+                    background: linear-gradient(115deg, color-mix(in srgb, var(--accent) 55%, #102743), color-mix(in srgb, var(--accent) 85%, #102743));
                 }
 
                 .panel-header h1 {
@@ -30800,27 +31342,78 @@
                     gap: 10px;
                     align-items: center;
                     padding: 14px 18px;
-                    background: #ffffff;
-                    border-bottom: 1px solid #e2e8f0;
+                    background: var(--surface);
+                    border-bottom: 1px solid var(--line);
                 }
 
                 .toolbar input[type="search"], .toolbar select {
                     width: 100%;
                     min-height: 40px;
                     padding: 8px 11px;
-                    color: #172033;
-                    background: #ffffff;
-                    border: 1px solid #cbd5e1;
+                    color: var(--ink);
+                    background: var(--surface);
+                    border: 1px solid var(--line);
                     border-radius: 10px;
-                    outline: none;
+                    min-width: 0;
                 }
 
-                .diagnostic-control {
-                    display: inline-flex;
+                .panel-content {
+                    overflow: auto;
+                    overscroll-behavior: contain;
+                    scrollbar-color: var(--line) transparent;
+                    padding: 0 18px 18px;
+                }
+
+                .toolbar, .panel-header { flex-shrink: 0; }
+                .setting-row, .setting-row label {
+                    display: flex;
                     align-items: center;
-                    gap: 7px;
-                    white-space: nowrap;
-                    font-size: 13px;
+                    gap: 8px;
+                    font-size: 14px;
+                }
+
+                .setting-row label, .switch { cursor: pointer; }
+                .setting-row input { width: 17px; height: 17px; margin: 0; flex: none; }
+                #nbbu-presence-settings {
+                    background: var(--surface);
+                    border: 1px solid var(--line);
+                    border-inline-start: 4px solid #8b5cf6;
+                    border-radius: 12px;
+                    padding: 12px 16px;
+                    margin-bottom: 12px;
+                }
+                #nbbu-presence-settings .setting-row { margin-top: 6px; }
+                #nbbu-presence-settings .help-button { margin-inline-start: auto; }
+
+                .help-button {
+                    flex: none;
+                    width: 28px;
+                    height: 28px;
+                    padding: 0;
+                    border-radius: 50%;
+                    border: 1px solid var(--line);
+                    background: var(--surface);
+                    color: var(--link);
+                    font: 700 16px/1 Arial, sans-serif;
+                }
+
+                .help-button:hover, .help-button[aria-expanded="true"],
+                .action-button:hover, .original-command:hover {
+                    border-color: var(--link);
+                    background: var(--tint);
+                    color: var(--link);
+                }
+
+                .help-text {
+                    margin: 10px 0 0;
+                    padding: 10px 14px;
+                    color: var(--ink);
+                    background: var(--tint);
+                    border-inline-start: 3px solid var(--accent);
+                    border-radius: 8px;
+                    line-height: 1.7;
+                    font-size: 14px;
+                    scroll-margin: 12px;
                 }
 
                 .action-row {
@@ -30828,17 +31421,15 @@
                     flex-wrap: wrap;
                     gap: 8px;
                     align-items: center;
-                    padding: 10px 18px;
-                    background: #f8fafc;
-                    border-bottom: 1px solid #e2e8f0;
+                    padding: 14px 0;
                 }
 
                 .action-button, .original-command {
                     min-height: 34px;
                     padding: 7px 11px;
-                    color: #1e3a8a;
-                    background: #eff6ff;
-                    border: 1px solid #bfdbfe;
+                    color: var(--link);
+                    background: var(--surface);
+                    border: 1px solid var(--line);
                     border-radius: 9px;
                     font-size: 13px;
                     font-weight: 600;
@@ -30852,7 +31443,7 @@
 
                 .module-count {
                     margin-inline-start: auto;
-                    color: #64748b;
+                    color: var(--muted);
                     font-size: 13px;
                 }
 
@@ -30869,14 +31460,13 @@
                 .module-list {
                     display: grid;
                     gap: 10px;
-                    padding: 14px 18px 20px;
-                    overflow: auto;
+                    grid-template-columns: minmax(0, 1fr);
                 }
 
                 .module-card {
                     padding: 14px;
-                    background: #ffffff;
-                    border: 1px solid #e2e8f0;
+                    background: var(--surface);
+                    border: 1px solid var(--line);
                     border-radius: 13px;
                     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
                 }
@@ -30884,7 +31474,7 @@
                 .module-main {
                     display: flex;
                     align-items: center;
-                    gap: 16px;
+                    gap: 12px;
                 }
 
                 .module-copy {
@@ -30899,25 +31489,21 @@
                     gap: 8px;
                 }
 
-                .module-heading h3 {
+                h3 {
                     margin: 0;
-                    color: #0f172a;
+                    color: var(--ink);
                     font-size: 16px;
                 }
 
-                .module-copy p {
-                    margin: 6px 0;
-                    color: #475569;
-                    font-size: 13px;
-                    line-height: 1.45;
-                }
+                .module-card:focus-within { border-color: var(--link); }
 
                 .module-meta {
                     display: flex;
                     flex-wrap: wrap;
                     gap: 5px 10px;
-                    color: #64748b;
-                    font-size: 11px;
+                    color: var(--muted);
+                    font-size: 12px;
+                    margin-top: 3px;
                 }
 
                 .status {
@@ -30931,7 +31517,7 @@
                 .status.failed { color: #991b1b; background: #fee2e2; }
                 .status.reload { color: #92400e; background: #fef3c7; }
                 .status.unavailable { color: #475569; background: #e2e8f0; }
-                .status.disabled { color: #64748b; background: #f1f5f9; }
+                .status.disabled { color: var(--muted); background: #f1f5f9; }
                 .status.waiting { color: #1e40af; background: #dbeafe; }
 
                 .switch {
@@ -30962,14 +31548,14 @@
                     right: 3px;
                     width: 20px;
                     height: 20px;
-                    background: #ffffff;
+                    background: white;
                     border-radius: 50%;
                     box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
                     transition: 0.16s ease;
                 }
 
                 .switch input:checked + .switch-track {
-                    background: #2563eb;
+                    background: var(--accent);
                 }
 
                 .switch input:checked + .switch-track::after {
@@ -30988,8 +31574,8 @@
                     gap: 6px;
                     margin-top: 11px;
                     padding-top: 10px;
-                    border-top: 1px dashed #cbd5e1;
-                    color: #64748b;
+                    border-top: 1px dashed var(--line);
+                    color: var(--muted);
                     font-size: 12px;
                 }
 
@@ -31002,7 +31588,7 @@
                 .diagnostic-details {
                     margin: 11px 0 0;
                     padding: 10px;
-                    background: #f8fafc;
+                    background: var(--canvas);
                     border-radius: 9px;
                     font-size: 11px;
                     overflow-wrap: anywhere;
@@ -31020,7 +31606,7 @@
 
                 .empty-state {
                     padding: 30px;
-                    color: #64748b;
+                    color: var(--muted);
                     text-align: center;
                 }
 
@@ -31029,27 +31615,29 @@
                     .panel {
                         width: 100%;
                         height: 100vh;
+                        height: 100dvh;
                         max-height: none;
                         border-radius: 0;
                     }
-                    .toolbar { grid-template-columns: 1fr; }
+                    .toolbar {
+                        grid-template-columns: minmax(0, 1fr) auto;
+                        padding: 10px 12px;
+                    }
+                    .toolbar input[type="search"] { grid-column: 1 / -1; }
+                    .panel-header { padding: 12px 14px; }
+                    .panel-header h1 { font-size: 20px; }
+                    .panel-content { padding: 0 10px 16px; }
+                    .module-main { gap: 8px; }
+                    .module-card { padding: 12px; }
+                    .help-button { width: 32px; height: 32px; }
+                    .action-button { padding: 6px 8px; }
                     .module-count { width: 100%; margin-inline-start: 0; }
                     .diagnostic-details div { grid-template-columns: 1fr; }
                 }
 
-                @media (prefers-color-scheme: dark) {
-                    .panel { color: #e2e8f0; background: #0f172a; border-color: #334155; }
-                    .toolbar, .module-card { background: #111827; border-color: #334155; }
-                    .toolbar input[type="search"], .toolbar select {
-                        color: #e2e8f0;
-                        background: #0f172a;
-                        border-color: #475569;
-                    }
-                    .action-row { background: #0f172a; border-color: #334155; }
-                    .module-heading h3 { color: #f8fafc; }
-                    .module-copy p, .module-meta, .module-count, .original-commands { color: #94a3b8; }
-                    .diagnostic-details { background: #0f172a; }
-                    .module-list { scrollbar-color: #475569 transparent; }
+                @media (max-height: 450px) {
+                    .panel { overflow: auto; }
+                    .panel-content { overflow: visible; }
                 }
             </style>
 
@@ -31058,7 +31646,7 @@
                     <header class="panel-header">
                         <div>
                             <h1 id="nodebb-unified-title">NodeBB Unified</h1>
-                            <p>ניהול מרכזי למודולים המקוריים · גרסה ${escapeHtml(UNIFIED_VERSION)}</p>
+                            <p>גרסה ${escapeHtml(UNIFIED_VERSION)} · שינויי מודולים דורשים רענון</p>
                         </div>
                         <button type="button" class="close-button" data-action="close" aria-label="סגור">×</button>
                     </header>
@@ -31066,23 +31654,38 @@
                     <div class="toolbar">
                         <input type="search" data-role="search" placeholder="חיפוש מודול..." aria-label="חיפוש מודול">
                         <select data-role="category" aria-label="קטגוריה"></select>
-                        <label class="diagnostic-control">
-                            <input type="checkbox" data-role="diagnostic">
-                            מצב אבחון
-                        </label>
+                        <div class="setting-row">
+                            <label><input type="checkbox" data-role="diagnostic"> מצב אבחון</label>
+                            ${helpButton('diagnostic', 'מצב אבחון')}
+                        </div>
                     </div>
+                    <div class="panel-content">
+                        <p id="help-diagnostic" class="help-text" hidden>מציג בכל כרטיס פרטים לבדיקת תקלות, כולל גרסת המודול, מועד הטעינה, מפתחות האחסון ושגיאת הפעלה אם אירעה.</p>
+                        <div class="action-row">
+                            <button type="button" class="action-button" data-action="enable-all">הפעל הכול</button>
+                            <button type="button" class="action-button danger" data-action="disable-all">כבה הכול</button>
+                            <button type="button" class="action-button" data-action="reset">שחזר ברירות מחדל</button>
+                            <button type="button" class="action-button" data-action="export">ייצוא הגדרות ונתונים</button>
+                            <button type="button" class="action-button" data-action="import">ייבוא הגדרות ונתונים</button>
+                            <span class="module-count" data-role="count"></span>
+                        </div>
 
-                    <div class="action-row">
-                        <button type="button" class="action-button" data-action="enable-all">הפעל הכול</button>
-                        <button type="button" class="action-button danger" data-action="disable-all">כבה הכול</button>
-                        <button type="button" class="action-button" data-action="reset">שחזר ברירות מחדל</button>
-                        <button type="button" class="action-button" data-action="export">ייצוא הגדרות ונתונים</button>
-                        <button type="button" class="action-button" data-action="import">ייבוא הגדרות ונתונים</button>
-                        <span class="module-count" data-role="count"></span>
+                        <div class="failure-box" data-role="failures" hidden></div>
+                        <section id="nbbu-presence-settings" hidden>
+                            <h3>חיווי נוכחות במתמחים טופ</h3>
+                            <div class="setting-row">
+                                <label><input type="checkbox" data-nbbu="enabled"> סימון הנוכחות שלי והצגת תגי נוכחות</label>
+                                ${helpButton('presence', 'חיווי נוכחות')}
+                            </div>
+                            <p id="help-presence" class="help-text" hidden>מוסיף סימן נסתר לפוסטים ולהודעות צ׳אט שיוצאים ממך. משתמשי הסקריפט יכולים לזהות אותך ולראות תג סגול על התמונה שלך. כיבוי מפסיק סימון חדש ומסתיר אצלך את התגים הסגולים. הסימנים שכבר פורסמו נשארים. שינוי ההגדרה מרענן את הדף מיד.</p>
+                            <div class="setting-row">
+                                <label><input type="checkbox" data-nbbu="usersFilter"> הצגת משתמשי הסקריפט בלבד בדף המשתמשים</label>
+                                ${helpButton('users-filter', 'סינון משתמשי הסקריפט')}
+                            </div>
+                            <p id="help-users-filter" class="help-text" hidden>כשחיווי הנוכחות פעיל, בדף המשתמשים יוצגו רק מי שזוהו לפי הסימון בתוכן שפרסמו. הזיהוי עשוי לקחת כמה רגעים. כיבוי המסנן מחזיר את הרשימה המלאה.</p>
+                        </section>
+                        <main class="module-list" data-role="module-list"></main>
                     </div>
-
-                    <div class="failure-box" data-role="failures" hidden></div>
-                    <main class="module-list" data-role="module-list"></main>
                 </section>
             </div>
         `;
@@ -31137,6 +31740,8 @@
         const style = document.createElement('style');
         style.id = SIDEBAR_STYLE_ID;
         style.textContent = `
+            .moishy-native-shortcut-item-v41[data-nbbu-duplicate] { display: none !important; }
+
             #${SIDEBAR_BOTTOM_ID} {
                 flex: 0 0 auto !important;
                 width: 100% !important;
@@ -31471,6 +32076,20 @@
             items.forEach(item => item.remove());
             window.setTimeout(scheduleSidebarEnhancements, 120);
             return;
+        }
+
+        // Keep all four items mounted so the shortcut installer doesn't recreate them.
+        const nativePaths = new Set();
+        for (const sidebar of getSidebarElements()) {
+            for (const link of sidebar.querySelectorAll('a[href]:not(.moishy-native-shortcut-link-v41)')) {
+                if (link.origin !== location.origin || !link.getClientRects().length) continue;
+                nativePaths.add(link.pathname.replace(/\/$/, ''));
+            }
+        }
+        for (const { item, identity } of records) {
+            if (identity !== 'random') {
+                item.toggleAttribute('data-nbbu-duplicate', nativePaths.has('/' + identity));
+            }
         }
 
         const randomItem = records.find(record => record.identity === 'random')?.item;
@@ -31978,6 +32597,11 @@
         refreshOpenPanel();
     }
 
+    function setHelpOpen(shadow, button, open) {
+        button.setAttribute('aria-expanded', String(open));
+        shadow.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+    }
+
     function bindPanelEvents(host, shadow) {
         shadow.addEventListener('input', event => {
             const target = event.target;
@@ -32048,6 +32672,16 @@
                 return;
             }
 
+            if (target.matches('.help-button')) {
+                const current = shadow.querySelector('.help-button[aria-expanded="true"]');
+                if (current) setHelpOpen(shadow, current, false);
+                if (current !== target) {
+                    setHelpOpen(shadow, target, true);
+                    shadow.getElementById(target.getAttribute('aria-controls')).scrollIntoView({ block: 'nearest' });
+                }
+                return;
+            }
+
             const action = target.dataset.action;
 
             if (action === 'close') {
@@ -32091,6 +32725,12 @@
             if (event.key === 'Escape') {
                 event.preventDefault();
                 event.stopPropagation();
+                const current = shadow.querySelector('.help-button[aria-expanded="true"]');
+                if (current) {
+                    setHelpOpen(shadow, current, false);
+                    current.focus();
+                    return;
+                }
                 closePanel();
             }
         });
@@ -32244,7 +32884,7 @@
         const gmValues = Object.create(null);
 
         for (const key of GM_listValues()) {
-            if (key !== AUTOMATIC_BACKUP_KEY) {
+            if (key !== AUTOMATIC_BACKUP_KEY && !LOCAL_PRESENCE_KEYS.has(key)) {
                 gmValues[key] = GM_getValue(key, null);
             }
         }
@@ -32714,7 +33354,7 @@
     }
 
     function logicalKnownGmKey(storageKey) {
-        if (KNOWN_GM_KEYS.has(storageKey)) {
+        if (KNOWN_GM_KEYS.has(storageKey) || PRESENCE_FLAGS.has(storageKey)) {
             return storageKey;
         }
 
@@ -32731,6 +33371,8 @@
         const parsed = parseStoredJson(rawValue);
         let value = parsed.value;
         let schemaIsValid = true;
+
+        if (PRESENCE_FLAGS.has(key)) return typeof rawValue === 'boolean';
 
         if (key === 'nodebb_dashboard_sites_v03') {
             schemaIsValid =
@@ -32942,6 +33584,10 @@
 
                 try {
                     const payload = JSON.parse(await file.text());
+                    // Older exports included transient keys that failed the GM allowlist.
+                    if (isPlainRecord(payload?.gmValues)) {
+                        for (const key of LOCAL_PRESENCE_KEYS) delete payload.gmValues[key];
+                    }
 
                     if (!validateImportPayload(payload)) {
                         throw new Error('מבנה הקובץ אינו תקין או שהוא מכיל מפתחות חסומים');
@@ -33002,6 +33648,7 @@
             for (const key of GM_listValues()) {
                 if (
                     key !== AUTOMATIC_BACKUP_KEY &&
+                    !LOCAL_PRESENCE_KEYS.has(key) &&
                     !Object.prototype.hasOwnProperty.call(payload.gmValues, key)
                 ) {
                     GM_deleteValue(key);
@@ -33092,7 +33739,7 @@
     let usersFilterOn = GM_getValue(USERS_FILTER_KEY, false);
 
     // לוגים לאבחון (ניתן לכבות: GM_setValue('nbbu_presence_debug', false))
-    const DEBUG = GM_getValue('nbbu_presence_debug', true);
+    const DEBUG = GM_getValue('nbbu_presence_debug', false);
     const log = (...a) => { if (DEBUG) console.log('%c[NBBU presence]', 'color:#8b5cf6;font-weight:700', ...a); };
 
     /* ---------- קידוד/פענוח הסימן ---------- */
@@ -33131,7 +33778,7 @@
     // ההודעה, הדגשות, כותרות) ולא נבלע לתוך URL. אם אין מקום בטוח (הודעה שהיא רק קישור) -
     // לא מסמנים בכלל (עדיף בלי חיווי מאשר לשבור קישור). גם מנקה TAG ישן.
     // טווחים "לא בטוחים": URL, www, קישור-מרקדאון [..](..), מוזכר @.., האשטאג #..
-    const UNSAFE_RE = /(https?:\/\/\S+|www\.\S+|\[[^\]]*\]\([^)]*\)|[@#][^\s@#]+)/gi;
+    const UNSAFE_RE = /(^ {0,3}\|(?!\|)[^\n]*\|[ \t]*$|https?:\/\/\S+|www\.\S+|\[[^\]]*\]\([^)]*\)|[@#][^\s@#]+|:[^\s:]+:)/gim;
     const RUN_RE = /[\p{L}\p{N}]+/gu;
     function insertMarkerInto(str) {
         if (typeof str !== 'string' || !str) return str;
@@ -33269,7 +33916,7 @@
     // רושם נוכחות רק כשיש מסקנה: סימן => משתמש; אין סימן אך היה יכול לשאת => לא-משתמש;
     // רק-קישור (לא יכול לשאת סימן) => לא מכריעים, כדי שפוסט/הודעה אחרונים שהם קישור לא ישברו.
     function recordFrom(uid, key, el) {
-        if (!uid || uid === '0') return;
+        if (!uid || uid === '0' || (!STRICT_LATEST && cache[uid]?.isUser)) return;
         const { marked, linkOnly } = analyzeContent(el);
         if (marked) recordPresence(uid, key, true);
         else if (!linkOnly) recordPresence(uid, key, false);
@@ -33863,8 +34510,6 @@
     }
 
     /* ---------- טוגלים גרפיים בפאנל ההגדרות המרכזי (Shadow DOM פתוח) ---------- */
-    const CHECK_MINI = '<svg viewBox="0 0 24 24" width="10" height="10" fill="none">'
-        + '<path d="M20 6L9 17l-5-5" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     function syncPanelToggles(root) {
         const sec = root.getElementById('nbbu-presence-settings');
         if (!sec) return;
@@ -33875,23 +34520,13 @@
         const host = document.getElementById(PANEL_HOST_ID);
         const root = host && host.shadowRoot;
         if (!root) return;
-        const panel = root.querySelector('.panel');
-        const moduleList = root.querySelector('[data-role="module-list"]');
-        if (!panel || !moduleList) return;
-        if (root.getElementById('nbbu-presence-settings')) { syncPanelToggles(root); return; }
-        const sec = document.createElement('section');
-        sec.id = 'nbbu-presence-settings';
-        sec.style.cssText = 'margin:0 16px 10px;padding:12px 14px;border:1px solid rgba(139,92,246,.35);'
-            + 'border-radius:10px;background:rgba(139,92,246,.06);font:inherit;';
-        sec.innerHTML = '<div style="display:flex;align-items:center;gap:8px;font-weight:800;color:#7c3aed;margin-bottom:8px;">'
-            + '<span style="display:inline-flex;width:16px;height:16px;border-radius:50%;background:#8b5cf6;align-items:center;justify-content:center;">'
-            + CHECK_MINI + '</span> חיווי נוכחות "משתמש בסקריפט"</div>'
-            + '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:6px 0;">'
-            + '<input type="checkbox" data-nbbu="enabled"><span>סמן אותי כמשתמש הסקריפט '
-            + '<small style="opacity:.7">(כבוי = מוסתר, וגם לא רואה אף מסומן)</small></span></label>'
-            + '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:6px 0;">'
-            + '<input type="checkbox" data-nbbu="usersFilter"><span>בדף /users: הצג רק משתמשי הסקריפט</span></label>';
-        panel.insertBefore(sec, moduleList);
+        const sec = root.getElementById('nbbu-presence-settings');
+        if (!sec) return;
+        if (!sec.hidden) {
+            syncPanelToggles(root);
+            return;
+        }
+        sec.hidden = false;
         sec.querySelector('[data-nbbu="enabled"]').addEventListener('change', e => {
             enabled = e.target.checked;
             GM_setValue(ENABLED_KEY, enabled);
@@ -33925,6 +34560,7 @@
             badgeUsersCards();
             ensureButton();
             ensurePanelSettings();
+            if (!DEBUG) return;
             const vc = verifiedCount();
             if (vc !== lastVerifiedCount) {
                 lastVerifiedCount = vc;
