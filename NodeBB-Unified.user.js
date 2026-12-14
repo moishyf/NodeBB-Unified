@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NodeBB Unified – אוסף הכלים המאוחד
 // @namespace    https://mitmachim.top/nodebb-unified/
-// @version      2.3.4
+// @version      2.3.5
 // @description  מאחד את סקריפטי NodeBB המקוריים במודולים מבודדים עם פאנל ניהול מרכזי, גיבוי ואבחון
 // @author       מחברי הסקריפטים המקוריים
 // @updateURL    https://raw.githubusercontent.com/moishyf/NodeBB-Unified/main/NodeBB-Unified.user.js
@@ -29632,8 +29632,8 @@
         storageKeys: ["mitmachim_profile_last_seen_enabled_v1"],
         sourceSha256: "",
         originalBodySha256: "",
-        embeddedBodySha256: "24a7cb2c0466df5634329ab92fdc16ce1cb73e82ef1719951a6405abf12e4cbf",
-        mergeChanges: ["רענון חיבור אחרון וחיווי הרחקה בפרופיל", "סגירה עם Esc גם ממיקוד בתפריט סגור, איפוס הכרטיס דרך פעולת הסגירה של הפורום, איחוד בקשות וסריקה ממוקדת"],
+        embeddedBodySha256: "a538988ca334186ccf83db701c12505c469a14c492e71b0744921eec75b1f942",
+        mergeChanges: ["רענון חיבור אחרון וחיווי הרחקה בפרופיל", "סגירה עם Esc גם ממיקוד בתפריט סגור, איפוס הכרטיס דרך פעולת הסגירה של הפורום וניקוי הפניות נגישות לכרטיס שהוסר, איחוד בקשות וסריקה ממוקדת"],
         factory: function (
             GM_getValue,
             GM_setValue,
@@ -29794,6 +29794,21 @@
     // focused menu is closed. Check earlier without consuming the key.
     window.addEventListener('keydown', dismissUserCard, true);
 
+    // The forum disposes profile popovers directly, leaving their ID on the
+    // avatar. Preserve other descriptions and any replacement card.
+    function clearRemovedCardReference(card) {
+        if (card.nodeType !== Node.ELEMENT_NODE || !card.id || card.isConnected ||
+            !card.matches('.popover') || !card.querySelector('.profile-card') ||
+            document.getElementById(card.id)) return;
+
+        const selector = 'a[aria-describedby~="' + CSS.escape(card.id) + '"]';
+        for (const link of document.querySelectorAll(selector)) {
+            const ids = link.getAttribute('aria-describedby').split(/\s+/).filter(id => id && id !== card.id);
+            if (ids.length) link.setAttribute('aria-describedby', ids.join(' '));
+            else link.removeAttribute('aria-describedby');
+        }
+    }
+
     const cardSelector = '[component="user/card"], .user-card, .popover';
     function scanPopovers() {
         updateProfileBan();
@@ -29808,6 +29823,7 @@
         }
         const cards = new Set();
         for (const record of records) {
+            for (const node of record.removedNodes) clearRemovedCardReference(node);
             for (const node of record.addedNodes) {
                 if (node.nodeType !== Node.ELEMENT_NODE) continue;
                 const card = node.closest(cardSelector);
@@ -30237,7 +30253,7 @@ scan();
     }
     ];
 
-    const UNIFIED_VERSION = '2.3.4';
+    const UNIFIED_VERSION = '2.3.5';
     const MANAGER_STATE_KEY = 'nodebb-unified:manager-state:v1';
     const AUTOMATIC_BACKUP_KEY = 'nodebb-unified:automatic-backup:v1';
     const PANEL_HOST_ID = 'nodebb-unified-manager-host-v1';

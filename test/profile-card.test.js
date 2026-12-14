@@ -9,12 +9,21 @@ const body = script.split('/* SOURCE_START: זמן חיבור אחרון בפר�
 let capture;
 let activeAnchor;
 let menuOpen = false;
-const anchor = {};
-const card = { id: 'popover1', querySelector: () => true, isConnected: false };
+let observeChanges;
+let description = 'popover1';
+const anchor = {
+    getAttribute: () => description,
+    setAttribute: (_, value) => { description = value; },
+    removeAttribute: () => { description = null; },
+};
+const card = { id: 'popover1', nodeType: 1, matches: s => s === '.popover', querySelector: () => true, isConnected: false };
 const document = {
     documentElement: {},
     getElementById: () => null,
-    querySelectorAll: selector => selector === '.popover.show[id]' && card.isConnected ? [card] : [],
+    querySelectorAll(selector) {
+        if (selector === 'a[aria-describedby~="popover1"]') return [anchor];
+        return selector === '.popover.show[id]' && card.isConnected ? [card] : [];
+    },
     querySelector: selector => selector.includes('aria-describedby') ? anchor : menuOpen,
 };
 
@@ -41,7 +50,11 @@ const window = {
 };
 vm.runInNewContext(body, {
     window, document, location: { pathname: '/topic/1' }, CSS: { escape: id => id },
-    GM_getValue: (_, fallback) => fallback, MutationObserver: class { observe() {} },
+    Node: { ELEMENT_NODE: 1 }, GM_getValue: (_, fallback) => fallback,
+    MutationObserver: class {
+        constructor(callback) { observeChanges = callback; }
+        observe() {}
+    },
 });
 
 // A closed Bootstrap dropdown can intercept Escape at document capture.
@@ -57,6 +70,15 @@ capture({ ...escape, defaultPrevented: true });
 assert.equal(card.isConnected, true);
 capture(escape);
 assert.equal(card.isConnected, false);
+const removal = [{ removedNodes: [card], addedNodes: [] }];
+observeChanges(removal);
+assert.equal(description, null);
+description = 'help popover1 other';
+observeChanges(removal);
+assert.equal(description, 'help other');
 hover();
 assert.equal(card.isConnected, true, 'The same avatar must open again without an outside click');
+description = 'popover1';
+observeChanges(removal);
+assert.equal(description, 'popover1', 'A reattached card still describes the avatar');
 console.log('Profile card Escape and re-hover passed');
